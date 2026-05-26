@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPS</title>
+<script src="https://cdn.jsdelivr.net/npm/firebase@9.23.0/firebase-app-compat.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@9.23.0/firebase-auth-compat.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@9.23.0/firebase-firestore-compat.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F4F3EF;--sur:#FFF;--bor:#E2E0D8;--acc:#E8A020;--dan:#D03030;--suc:#0E9060;--inf:#2060CC;--warn:#A05800;--txt:#1A1A1A;--txt2:#6A6A6A;--txt3:#B0B0B0;}
+body{background:var(--bg);color:var(--txt);font-family:'IBM Plex Mono',monospace;font-size:13px;min-height:100vh}
+.nav{display:flex;align-items:center;gap:4px;padding:0 20px;height:48px;background:var(--sur);border-bottom:1px solid var(--bor);position:sticky;top:0;z-index:100}
+.logo{font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:14px;letter-spacing:4px;color:var(--acc);margin-right:12px}
+.nbtn{background:none;border:1px solid transparent;padding:5px 12px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--txt2);cursor:pointer;border-radius:5px;transition:.15s;display:inline-flex;align-items:center;gap:5px}
+.nbtn:hover{color:var(--txt);background:var(--bg)}.nbtn.on{color:var(--txt);background:var(--bg);border-color:var(--bor)}
+.bdg{min-width:17px;height:17px;border-radius:9px;font-size:10px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center}
+.bdg-d{background:var(--dan);color:#fff}.bdg-w{background:var(--warn);color:#fff}
+.main{padding:28px 20px;max-width:960px;margin:0 auto}
+.ph{font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:20px;margin-bottom:4px}
+.ps{font-size:11px;color:var(--txt2);margin-bottom:20px}
+.sec{margin-bottom:24px}
+.slbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--txt2);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.slbl.d{color:var(--dan)}.slbl.w{color:var(--warn)}.slbl.s{color:var(--suc)}
+.card{background:var(--sur);border:1px solid var(--bor);border-radius:8px;padding:14px 18px;margin-bottom:8px}
+.card.cd{background:rgba(208,48,48,.05);border-color:rgba(208,48,48,.3)}
+.card.cw{background:rgba(160,88,0,.05);border-color:rgba(160,88,0,.3)}
+.card.cs{background:rgba(14,144,96,.05);border-color:rgba(14,144,96,.3)}
+.card.ci{background:rgba(32,96,204,.05);border-color:rgba(32,96,204,.25)}
+.card.ck{cursor:pointer;transition:border-color .15s}.card.ck:hover{border-color:#BBB}
+.rsb{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.rc{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ctitle{font-size:13px;font-weight:500;margin-bottom:3px}
+.ctitle-lg{font-size:15px;font-weight:500;margin-bottom:3px}
+.cctx{font-size:11px;color:var(--txt2)}
+.cdates{font-size:11px;color:var(--txt2);margin:3px 0}
+.bq{font-size:12px;color:var(--txt2);font-style:italic;padding-left:10px;border-left:2px solid var(--bor);margin:6px 0}
+.rtask{font-size:12px;color:var(--warn);padding-left:10px;border-left:2px solid rgba(160,88,0,.4);margin:6px 0}
+.notask{font-size:11px;color:var(--txt3);margin:5px 0}
+.pill{font-size:10px;padding:2px 7px;border-radius:3px;white-space:nowrap;display:inline-flex;align-items:center}
+.pill.d{background:rgba(208,48,48,.1);color:#A02020}
+.pill.w{background:rgba(160,88,0,.1);color:#855000}
+.pill.i{background:rgba(32,96,204,.1);color:#1848A0}
+.pill.s{background:rgba(14,144,96,.1);color:#0A7050}
+.pill.m{background:#EEE;color:var(--txt2)}
+.pill.urg-h{background:rgba(208,48,48,.12);color:#A02020;font-weight:500}
+.pill.urg-m{background:rgba(160,88,0,.12);color:#855000}
+.pill.urg-l{background:#EEE;color:var(--txt2)}
+.btn{border:1px solid var(--bor);background:transparent;padding:7px 14px;border-radius:5px;font-family:'IBM Plex Mono',monospace;font-size:11px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:5px;color:var(--txt)}
+.btn:hover{background:var(--bg)}.btn.bp{background:rgba(32,96,204,.08);border-color:rgba(32,96,204,.3);color:#1848A0}.btn.bp:hover{background:rgba(32,96,204,.15)}
+.btn.bd{color:#A02020;border-color:rgba(208,48,48,.25)}.btn.bd:hover{background:rgba(208,48,48,.06)}
+.btn.bs{color:#0A7050;border-color:rgba(14,144,96,.25)}.btn.bs:hover{background:rgba(14,144,96,.06)}
+.btn.bw{color:#855000;border-color:rgba(160,88,0,.25)}.btn.bw:hover{background:rgba(160,88,0,.06)}
+.btn.sm{padding:4px 10px;font-size:11px}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.crumb{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--txt2);margin-bottom:18px;flex-wrap:wrap}
+.cl{cursor:pointer;color:var(--txt2)}.cl:hover{color:var(--txt)}.csep{color:var(--bor)}
+/* Stage rows */
+.srow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bor)}.srow:last-child{border-bottom:none}
+.sname-col{flex:1;min-width:0}.sname{font-size:13px;font-weight:500}.sdate{font-size:11px;color:var(--txt2);margin-top:2px}
+.assignee-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:10px;padding:2px 7px;border-radius:3px;background:rgba(32,96,204,.08);color:#1848A0;border:1px solid rgba(32,96,204,.2)}
+/* Deliverable rows on project page */
+.drow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--bor);cursor:pointer;transition:background .1s}
+.drow:last-child{border-bottom:none}.drow-name[data-a]{cursor:pointer}.drow-name[data-a]:hover{color:var(--inf)}
+.drow-name{flex:1;font-size:12px;font-weight:500;min-width:0}
+.drow-qty{font-size:11px;color:var(--txt2);width:70px;text-align:right;flex-shrink:0}
+.drow-rate{font-size:11px;color:var(--txt2);width:80px;text-align:right;flex-shrink:0}
+.drow-amt{font-size:12px;font-weight:500;width:100px;text-align:right;flex-shrink:0}
+/* Commercial terms */
+.ct-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bor)}.ct-row:last-child{border-bottom:none}
+.ct-lbl{flex:1;font-size:13px;font-weight:500}.ct-pct{font-size:11px;color:var(--txt2);width:36px;text-align:right;flex-shrink:0}
+.ct-amt{font-size:12px;font-weight:500;width:110px;text-align:right;flex-shrink:0}
+.ct-footer{display:flex;flex-wrap:wrap;gap:16px;padding:10px 0 4px;font-size:11px;color:var(--txt2)}
+.ct-footer strong{color:var(--txt);font-weight:500}
+/* Finance cells */
+.fin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.fin-cell{background:var(--bg);border:1px solid var(--bor);border-radius:6px;padding:10px 14px}
+.fin-lbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--txt2);margin-bottom:4px}
+.fin-val{font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:16px}
+.fin-val.g{color:#0A7050}.fin-val.a{color:#855000}
+/* Category header */
+.cat-hdr{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--txt2);padding:12px 0 6px;border-bottom:1px solid var(--bor)}
+.cat-hdr:first-child{padding-top:4px}
+.cat-total{font-size:11px;color:var(--txt2);text-align:right;padding:7px 0 3px;border-top:1px solid var(--bor)}
+/* RM rows */
+.rm-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--bor)}.rm-row:last-child{border-bottom:none}
+.rm-name{flex:1;font-size:12px;font-weight:500}.rm-cat{font-size:10px;color:var(--txt3);margin-top:2px}
+.rm-qty{font-size:11px;color:var(--txt2);width:80px;text-align:right;flex-shrink:0}
+/* Purchase rows */
+.pur-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--bor)}.pur-row:last-child{border-bottom:none}
+.pur-name{flex:1;font-size:12px;font-weight:500;min-width:0}.pur-vendor{font-size:11px;color:var(--txt2)}
+/* Setup flow */
+.setup-card{background:var(--sur);border:1px dashed var(--bor);border-radius:8px;padding:20px 22px;margin-bottom:12px;text-align:center}
+.setup-q{font-size:13px;font-weight:500;margin-bottom:14px;color:var(--txt)}
+.setup-opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.setup-btn{border:1px solid var(--bor);background:var(--bg);padding:12px 22px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:12px;cursor:pointer;transition:.15s;color:var(--txt);display:flex;flex-direction:column;align-items:center;gap:4px;min-width:110px}
+.setup-btn:hover{border-color:#AAA;background:var(--sur)}.setup-btn.active{border-color:var(--inf);background:rgba(32,96,204,.06);color:#1848A0}
+.setup-btn .icon{font-size:20px}
+/* Stage group label */
+.sg-lbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt3);padding:8px 0 4px}
+/* Stage checkboxes for setup */
+.stage-check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin:12px 0}
+.stg-cb{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--bor);border-radius:5px;cursor:pointer;font-size:12px;background:var(--bg);transition:.15s;user-select:none}
+.stg-cb:hover{border-color:#AAA}.stg-cb.on{border-color:rgba(32,96,204,.4);background:rgba(32,96,204,.06);color:#1848A0}
+.stg-cb input{width:13px;height:13px;accent-color:var(--inf)}
+/* D-meta */
+.d-meta{display:flex;gap:14px;margin-top:5px;flex-wrap:wrap}
+.d-meta span{font-size:12px;color:var(--txt2)}.d-meta strong{color:var(--txt);font-weight:500}
+/* Type badge */
+.type-badge{font-size:10px;padding:3px 8px;border-radius:3px;letter-spacing:.5px}
+/* Modal */
+
+.pipeline{display:flex;align-items:flex-start;margin:12px 0 8px;overflow-x:auto;padding-bottom:2px}
+.pip-step{display:flex;flex-direction:column;align-items:center;min-width:56px;flex-shrink:0}
+.pip-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--bor);display:flex;align-items:center;justify-content:center;font-size:10px;background:var(--sur);color:var(--txt3);margin-bottom:4px}
+.pip-step.done .pip-dot{background:var(--suc);border-color:var(--suc);color:#fff}
+.pip-step.active .pip-dot{border-color:var(--inf);color:var(--inf);font-weight:500}
+.pip-step.paypend .pip-dot{border-color:var(--warn);color:var(--warn)}
+.pip-lbl{font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:var(--txt3);text-align:center;line-height:1.2}
+.pip-step.done .pip-lbl{color:var(--suc)}.pip-step.active .pip-lbl{color:var(--inf)}.pip-step.paypend .pip-lbl{color:var(--warn)}
+.pip-val{font-size:9px;color:var(--txt2);margin-top:2px;text-align:center;white-space:nowrap}
+.pip-line{flex:1;height:2px;background:var(--bor);margin-top:12px;min-width:14px;flex-shrink:0}.pip-line.done{background:var(--suc)}
+
+
+.auth-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg);padding:24px}
+.auth-box{background:var(--sur);border:1px solid var(--bor);border-radius:12px;padding:36px 32px;width:100%;max-width:380px}
+.auth-logo{font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:20px;letter-spacing:4px;color:var(--acc);margin-bottom:6px}
+.auth-sub{font-size:11px;color:var(--txt2);margin-bottom:28px}
+.auth-err{font-size:12px;color:var(--dan);margin-bottom:14px;padding:10px;background:rgba(208,48,48,.06);border-radius:5px;border:1px solid rgba(208,48,48,.2)}
+.auth-switch{font-size:11px;color:var(--txt2);text-align:center;margin-top:16px}
+.auth-switch span{color:var(--inf);cursor:pointer}.auth-switch span:hover{text-decoration:underline}
+.pending-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg)}
+.pending-box{background:var(--sur);border:1px solid var(--bor);border-radius:12px;padding:36px;max-width:420px;text-align:center}
+.setup-guide{background:var(--sur);border:1px solid var(--bor);border-radius:10px;padding:24px;max-width:600px;margin:40px auto;font-size:13px}
+.setup-guide code{background:var(--bg);border:1px solid var(--bor);border-radius:4px;padding:2px 6px;font-family:'IBM Plex Mono',monospace;font-size:12px}
+.setup-guide pre{background:var(--bg);border:1px solid var(--bor);border-radius:6px;padding:14px;font-size:11px;overflow-x:auto;margin:10px 0;line-height:1.6}
+.role-badge{font-size:10px;padding:2px 8px;border-radius:3px;display:inline-flex}
+.role-admin{background:rgba(32,96,204,.1);color:#1848A0}
+.role-member{background:#EEE;color:var(--txt2)}
+.role-pending{background:rgba(160,88,0,.1);color:#855000}
+.team-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--bor)}.team-row:last-child{border-bottom:none}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:flex-start;justify-content:center;z-index:200;padding:56px 16px;overflow-y:auto}
+.modal{background:var(--sur);border:1px solid var(--bor);border-radius:10px;padding:24px;width:100%;max-width:460px}
+.mtitle{font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:15px;margin-bottom:18px}
+.mft{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.ff{margin-bottom:13px}.ff2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.flbl{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--txt2);margin-bottom:5px}
+.fi{width:100%;background:#F9F8F5;border:1px solid var(--bor);border-radius:5px;padding:9px 12px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--txt);outline:none;transition:.15s}
+.fi:focus{border-color:rgba(232,160,32,.5)}
+textarea.fi{resize:vertical}select.fi option{background:var(--bg)}
+.empty{border:1px dashed var(--bor);border-radius:8px;padding:22px;text-align:center;color:var(--txt3);font-size:12px}
+@media(max-width:600px){.main{padding:16px 12px}.nav{padding:0 12px}.rsb{flex-direction:column}.ff2{grid-template-columns:1fr}.fin-grid{grid-template-columns:1fr 1fr}.drow-rate{display:none}.stage-check-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const PROD_STAGES=['Material estimation','Cutting','Carpentry / joinery','CNC carving','Bending / shaping','Cane / rattan work','Upholstery','Glass / mirror fitting','Hardware fitting','Polish / lacquer','Paint','QC / inspection','Packing','Dispatch'];
+const SITE_STAGES=['Site measurement','Material procurement','Surface prep','Execution / installation','Touch-up / finishing','Handover / sign-off'];
+const RM_CATS=['Timber / wood','Plywood / MDF / board','Fabric / leather','Foam / padding','Cane / rattan','Hardware (hinges, handles, screws)','Glass / mirror','Veneer','Paint / polish / lacquer','CNC material (acrylic, PU, etc.)','Metal / steel','Stone / marble','Packaging material'];
+
+const S={page:'dashboard',ctx:{},modal:null,data:{projects:[],deliverables:[],stages:[],blocks:[],milestones:[],vendors:[],workers:[],rawMaterials:[],purchaseItems:[]}};
+
+
+const UNDO = [];
+function pushUndo(){ try{UNDO.push(JSON.stringify(S.data));if(UNDO.length>20)UNDO.shift();}catch(e){} }
+function undo(){ if(!UNDO.length)return;try{S.data=JSON.parse(UNDO.pop());save();render();showToast('Undone');}catch(e){} }
+function showToast(msg){ const t=document.createElement('div');t.textContent=msg;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#fff;padding:8px 18px;border-radius:6px;font-size:12px;font-family:monospace;z-index:999;opacity:1;transition:opacity .4s';document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),400)},1400); }
+
+// ── FIREBASE CONFIG ────────────────────────────────────────────────────────
+// STEP 1: Go to https://console.firebase.google.com
+// STEP 2: Create project → Add web app → copy the config object below
+// STEP 3: Enable Firestore Database (start in test mode)
+// STEP 4: Enable Authentication → Email/Password
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAYy2Z6saFii6ahkG13w32ls3F-ydTMVnc",
+  authDomain: "aakriti-ops.firebaseapp.com",
+  projectId: "aakriti-ops",
+  storageBucket: "aakriti-ops.firebasestorage.app",
+  messagingSenderId: "386942377414",
+  appId: "1:386942377414:web:5361a60aa493bfc3eaa6c7"
+};
+const FIRM_ID = "aakriti";
+// ──────────────────────────────────────────────────────────────────────────
+
+const IS_FB = !!(FIREBASE_CONFIG.apiKey);
+let _db, _auth;
+if(IS_FB){
+  firebase.initializeApp(FIREBASE_CONFIG);
+  _auth = firebase.auth();
+  _db = firebase.firestore();
+}
+
+// User state
+S.user = null;
+S.userProfile = null;
+S._saveTimer = null;
+
+async function loadFromFirestore(){
+  try{
+    const doc = await _db.collection('firms').doc(FIRM_ID).get();
+    if(doc.exists){ S.data = doc.data(); ensureKeys(); }
+    else{ seed(); await saveToFirestore(); }
+  }catch(e){ console.error('Load failed',e); seed(); }
+}
+
+async function saveToFirestore(){
+  if(!_db||!S.user)return;
+  try{ await _db.collection('firms').doc(FIRM_ID).set(S.data); }
+  catch(e){ console.error('Save failed',e); }
+}
+
+function load(){ /* handled by Firebase auth flow */ }
+
+function save(){
+  clearTimeout(S._saveTimer);
+  S._saveTimer = setTimeout(()=>{ saveToFirestore(); }, 600);
+}
+
+async function loadUserProfile(uid){
+  const doc = await _db.collection('users').doc(uid).get();
+  return doc.exists ? doc.data() : null;
+}
+
+async function signIn(email, password){
+  return _auth.signInWithEmailAndPassword(email, password);
+}
+
+async function signUp(name, email, password){
+  const cred = await _auth.createUserWithEmailAndPassword(email, password);
+  // Check if first user → admin, else pending
+  const usersSnap = await _db.collection('users').get();
+  const role = usersSnap.empty ? 'admin' : 'pending';
+  const profile = { name, email, role, uid: cred.user.uid, createdAt: new Date().toISOString() };
+  await _db.collection('users').doc(cred.user.uid).set(profile);
+  // Add to workers list
+  if(!S.data.workers.find(w=>w.email===email)){
+    S.data.workers.push({ id: gid(), name, email, role: '', uid: cred.user.uid });
+    await saveToFirestore();
+  }
+  return profile;
+}
+
+async function signOut(){
+  await _auth.signOut();
+  S.user = null; S.userProfile = null;
+  render();
+}
+
+async function updateUserRole(uid, newRole){
+  await _db.collection('users').doc(uid).update({ role: newRole });
+}
+
+async function getAllUsers(){
+  const snap = await _db.collection('users').get();
+  return snap.docs.map(d => d.data());
+}
+
+
+function gid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function tod(){return new Date().toISOString().slice(0,10)}
+function isOD(d){return!!d&&d<tod()}
+function isTod(d){return!!d&&d===tod()}
+function dTo(d){if(!d)return null;return Math.ceil((new Date(d)-new Date(tod()))/86400000)}
+function isSoon(d){const n=dTo(d);return n!==null&&n>=0&&n<=7}
+function fmt(d){if(!d)return'—';return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'})}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function cur(n){if(!n&&n!==0)return'—';return'₹'+Number(Math.round(n)).toLocaleString('en-IN')}
+function mk(id,pid,name,qty,unit,rate,cat){return{id,projectId:pid,name,qty,unit,rate:Math.round(rate),amount:Math.round(qty*rate),category:cat,type:null,fulfillment:null,vendorId:null,configuredStages:[],stagesSetup:false}}
+
+function seed(){
+  const LF='Loose Furniture',FW='Fixed Works',FF='Furniture & Furnishings',CF='Civil & Fixed Works';
+  S.data={
+    projects:[
+      {id:'nph',name:'Neeraj Pundir Ji Hotel — 30 Room Interior',startDate:'2026-04-07',endDate:'2026-12-31',contractValue:10941342},
+      {id:'nhf',name:'Natural Herbs and Formulations — Office Interior',startDate:'2026-05-26',endDate:'2026-12-31',contractValue:4412639}
+    ],
+    deliverables:[
+      mk('nd1','nph','Bed',30,'nos',40000,LF),mk('nd2','nph','Two Seater Sofa',30,'nos',25000,LF),
+      mk('nd3','nph','Coffee Table',30,'nos',15000,LF),mk('nd4','nph','Bedside Table',60,'nos',9000,LF),
+      mk('nd5','nph','Chair',30,'nos',15000,LF),mk('nd6','nph','Mini Bar',30,'nos',18000,LF),
+      mk('nd7','nph','Cupboard',30,'nos',35000,LF),mk('nd8','nph','Luggage Stand',30,'nos',12000,LF),
+      mk('nd9','nph','TV Unit',30,'nos',36483,LF),
+      mk('nd10','nph','Bed Back Pannelling',30,'nos',12000,FW),mk('nd11','nph','Ceiling & Wall Pannelling',30,'nos',33000,FW),
+      mk('nd12','nph','Study Table Mirror',30,'nos',8784,FW),mk('nd13','nph','Corridor Mirror',30,'nos',9216,FW),
+      mk('nd14','nph','Main Door',30,'nos',25031,FW),mk('nd15','nph','Bathroom Door',30,'nos',16847,FW),
+      mk('nd16','nph','POP Works',30,'nos',35000,FW),mk('nd17','nph','Putty Primer',30,'nos',10350,FW),
+      mk('nd18','nph','Paint Overall',30,'nos',12650,FW),
+      mk('hd1','nhf','Three Seater Sofa (Reception)',1,'nos',105000,FF),mk('hd2','nhf','Coffee Table (Reception)',1,'nos',70000,FF),
+      mk('hd3','nhf','Reception Chair',1,'nos',18000,FF),mk('hd4','nhf','Reception Table RP',1,'nos',125000,FF),
+      mk('hd5','nhf','MD Chair',1,'nos',30000,FF),mk('hd6','nhf','MD Visitor Chairs',3,'nos',18500,FF),
+      mk('hd7','nhf','Three Seater Sofa — MD Room',1,'nos',105000,FF),mk('hd8','nhf','Nested Coffee Tables',1,'nos',45000,FF),
+      mk('hd9','nhf','Single Armchair',2,'nos',45000,FF),mk('hd10','nhf','Side Table',1,'nos',20000,FF),
+      mk('hd11','nhf','Planters',2,'nos',12000,FF),mk('hd12','nhf','MD Office Table',1,'nos',85000,FF),
+      mk('hd13','nhf','MD Table',1,'nos',125000,FF),mk('hd14','nhf','Single Armchair — MD',1,'nos',35000,FF),
+      mk('hd15','nhf','Coffee Table — Stone Top MD',1,'nos',35000,FF),mk('hd16','nhf','Conference Table',1,'nos',195000,FF),
+      mk('hd17','nhf','Leather Conference Chair',10,'nos',18750,FF),mk('hd18','nhf','Cafeteria Set of Tables',2,'nos',12000,FF),
+      mk('hd19','nhf','Cafeteria Seating Chair',12,'nos',12000,FF),mk('hd20','nhf','Workstation with Undertable Storage',26,'nos',15000,FF),
+      mk('hd21','nhf','Planters 1200×225mm',2,'nos',10000,FF),mk('hd22','nhf','Ergonomic Workstation Chair',26,'nos',12000,FF),
+      mk('hd23','nhf','Manager Cabin Table',8,'nos',37500,FF),mk('hd24','nhf','Visiting Chair — Manager Cabin',16,'nos',8000,FF),
+      mk('hd25','nhf','Executive Manager Cabin Chair',8,'nos',12000,FF),mk('hd26','nhf','MD Table with Side Storage',1,'nos',125000,FF),
+      mk('hd27','nhf','Reception Logo',1,'nos',35000,CF),mk('hd28','nhf','Wooden Shelves',1,'nos',60000,CF),
+      mk('hd29','nhf','Full Wall Elevation Storage',1,'nos',130000,CF),mk('hd30','nhf','Hand-tufted Abstract Carpet',1,'nos',15600,CF),
+      mk('hd31','nhf','Pantry — Laminated Premium',1,'nos',350000,CF),mk('hd32','nhf','Wall Units 1200×450×600mm',4,'nos',12000,CF),
+      mk('hd33','nhf','Wall Units 600×450×600mm',1,'nos',6500,CF),mk('hd34','nhf','Herringbone Wooden Flooring — MD Room 1',1,'lot',67728,CF),
+      mk('hd35','nhf','Wooden Flooring — MD Room 2',154,'sq.ft',268.75,CF),mk('hd36','nhf','Wooden Flooring Accessories',1,'lot',15000,CF),
+      mk('hd37','nhf','Carpet Tiles — Conference Room',1,'lot',26220,CF),mk('hd38','nhf','Washroom Tiles',1,'lot',15827,CF),
+      mk('hd39','nhf','Herringbone Skirting',33,'rmt',1100,CF),mk('hd40','nhf','Washroom Vanity & Ledge',1,'lot',75000,CF),
+      mk('hd41','nhf','Wooden Pattern False Ceiling — Reception',1,'lot',85000,CF),mk('hd42','nhf','Wallpaper — Washroom',258,'nos',116.30,CF),
+      mk('hd43','nhf','Door Refurbishing',4,'nos',25000,CF),mk('hd44','nhf','Miscellaneous Decor & Extra Works',1,'lot',200000,CF),
+      mk('hd45','nhf','Premium Vinyl Flooring — Common Area & Store',1,'lot',275000,CF),
+      mk('hd46','nhf','POP Ceiling & Paint — MD / Reception / Washroom',1,'lot',104787,CF),
+      mk('hd47','nhf','POP Putty & Paint — All Required Walls',1,'lot',182700,CF)
+    ],
+    stages:[],blocks:[],
+    milestones:[
+      {id:'nm1',projectId:'nph',label:'50% Advance',percentage:50,status:'received',order:0},
+      {id:'nm2',projectId:'nph',label:'Stage 1 — 20%',percentage:20,status:'pending',order:1},
+      {id:'nm3',projectId:'nph',label:'Stage 2 — 20%',percentage:20,status:'pending',order:2},
+      {id:'nm4',projectId:'nph',label:'Stage 3 — 10%',percentage:10,status:'pending',order:3},
+      {id:'hm1',projectId:'nhf',label:'50% Advance',percentage:50,status:'pending',order:0},
+      {id:'hm2',projectId:'nhf',label:'Stage 1 — 20%',percentage:20,status:'pending',order:1},
+      {id:'hm3',projectId:'nhf',label:'Stage 2 — 20%',percentage:20,status:'pending',order:2},
+      {id:'hm4',projectId:'nhf',label:'Stage 3 — 10%',percentage:10,status:'pending',order:3}
+    ],
+    vendors:[],workers:[],rawMaterials:[],purchaseItems:[]
+  };
+}
+
+
+// ── AUTH UI ────────────────────────────────────────────────────────────────
+function renderSetupGuide(){
+  document.getElementById('app').innerHTML=`<div style="padding:24px;max-width:640px;margin:0 auto">
+    <div class="setup-guide">
+      <div style="font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:18px;margin-bottom:6px;color:var(--acc)">OPS — Firebase Setup</div>
+      <div style="font-size:12px;color:var(--txt2);margin-bottom:20px">Complete these steps once to enable multi-user access for your firm.</div>
+      <div style="font-weight:500;margin-bottom:8px">Step 1 — Create Firebase project</div>
+      <div style="font-size:12px;color:var(--txt2);margin-bottom:14px">Go to <a href="https://console.firebase.google.com" target="_blank" style="color:var(--inf)">console.firebase.google.com</a> → New project → name it (e.g. <em>aakriti-ops</em>)</div>
+      <div style="font-weight:500;margin-bottom:8px">Step 2 — Enable Firestore</div>
+      <div style="font-size:12px;color:var(--txt2);margin-bottom:14px">Project → Build → Firestore Database → Create database → Start in <strong>test mode</strong></div>
+      <div style="font-weight:500;margin-bottom:8px">Step 3 — Enable Authentication</div>
+      <div style="font-size:12px;color:var(--txt2);margin-bottom:14px">Build → Authentication → Get started → Email/Password → Enable</div>
+      <div style="font-weight:500;margin-bottom:8px">Step 4 — Get your config</div>
+      <div style="font-size:12px;color:var(--txt2);margin-bottom:8px">Project Settings (⚙) → Your apps → Add web app → copy the config object</div>
+      <div style="font-weight:500;margin-bottom:8px">Step 5 — Paste into this file</div>
+      <div style="font-size:12px;color:var(--txt2);margin-bottom:8px">Open ops.html in a text editor, find <code>FIREBASE_CONFIG</code> and fill in the values. Also set <code>FIRM_ID</code> to your firm name.</div>
+      <pre>const FIREBASE_CONFIG = {
+  apiKey: "AIzaSy...",
+  authDomain: "your-project.firebaseapp.com",
+  projectId: "your-project-id",
+  storageBucket: "your-project.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123...:web:abc..."
+};
+const FIRM_ID = "aakriti";</pre>
+      <div style="font-size:12px;color:var(--txt2);margin-top:12px">The first person to sign up automatically becomes <strong>Admin</strong>. Everyone else starts as <em>Pending</em> until approved.</div>
+    </div>
+  </div>`;
+}
+
+let authMode = 'signin'; // 'signin' | 'signup'
+function renderLoginScreen(err=''){
+  const isSignup = authMode === 'signup';
+  document.getElementById('app').innerHTML=`
+    <div class="auth-wrap">
+      <div class="auth-box">
+        <div class="auth-logo">OPS</div>
+        <div class="auth-sub">${isSignup ? 'Create your account' : 'Sign in to your workspace'}</div>
+        ${err?`<div class="auth-err">${esc(err)}</div>`:''}
+        ${isSignup?`<div class="ff"><label class="flbl">Your name</label><input type="text" id="auth-name" class="fi" placeholder="e.g. Akanksha"></div>`:''}
+        <div class="ff"><label class="flbl">Email</label><input type="email" id="auth-email" class="fi" placeholder="you@aakriti.com" autocomplete="email"></div>
+        <div class="ff"><label class="flbl">Password</label><input type="password" id="auth-pass" class="fi" placeholder="••••••••" autocomplete="${isSignup?'new':'current'}-password"></div>
+        <button class="btn bp" id="auth-submit" style="width:100%;justify-content:center;padding:10px">${isSignup ? 'Create account' : 'Sign in'}</button>
+        <div class="auth-switch">${isSignup ? 'Already have an account? ' : "Don't have an account? "}<span id="auth-toggle">${isSignup ? 'Sign in' : 'Create one'}</span></div>
+      </div>
+    </div>`;
+  document.getElementById('auth-submit').addEventListener('click', async()=>{
+    const email = document.getElementById('auth-email')?.value?.trim();
+    const pass = document.getElementById('auth-pass')?.value;
+    if(!email||!pass){ renderLoginScreen('Please fill all fields'); return; }
+    try{
+      if(isSignup){
+        const name = document.getElementById('auth-name')?.value?.trim();
+        if(!name){ renderLoginScreen('Please enter your name'); return; }
+        await signUp(name, email, pass);
+      } else {
+        await signIn(email, pass);
+      }
+    } catch(e){
+      const msg = e.code==='auth/user-not-found'||e.code==='auth/wrong-password' ? 'Incorrect email or password' :
+                  e.code==='auth/email-already-in-use' ? 'An account with this email already exists' :
+                  e.code==='auth/weak-password' ? 'Password must be at least 6 characters' : e.message;
+      renderLoginScreen(msg);
+    }
+  });
+  document.getElementById('auth-toggle').addEventListener('click',()=>{
+    authMode = isSignup ? 'signin' : 'signup';
+    renderLoginScreen();
+  });
+  // Enter key
+  ['auth-email','auth-pass','auth-name'].forEach(id=>{
+    document.getElementById(id)?.addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('auth-submit').click(); });
+  });
+}
+
+function renderPendingScreen(){
+  document.getElementById('app').innerHTML=`
+    <div class="pending-wrap">
+      <div class="pending-box">
+        <div style="font-size:32px;margin-bottom:12px">⏳</div>
+        <div class="ph" style="margin-bottom:8px">Account pending approval</div>
+        <div style="font-size:12px;color:var(--txt2);margin-bottom:24px">Your account has been created. An admin will approve it shortly — you'll be able to sign in once approved.</div>
+        <button class="btn bd" onclick="signOut()">Sign out</button>
+      </div>
+    </div>`;
+}
+
+function renderTeamPage(){
+  let h=`<div class="ph">Team</div><div class="ps">Manage who can access OPS</div>`;
+  h+=`<div id="team-list"><div style="color:var(--txt3);font-size:12px">Loading...</div></div>`;
+  setTimeout(async()=>{
+    const users = await getAllUsers();
+    const me = S.userProfile;
+    let rows=`<div class="card" style="padding:0 18px">`;
+    users.sort((a,b)=>a.name.localeCompare(b.name)).forEach(u=>{
+      const isMe = u.uid === S.user.uid;
+      const roleCls = u.role==='admin'?'role-admin':u.role==='pending'?'role-pending':'role-member';
+      rows+=`<div class="team-row">
+        <div style="flex:1">
+          <div style="font-weight:500;font-size:13px">${esc(u.name)}${isMe?' <span style="font-size:10px;color:var(--txt3)">(you)</span>':''}</div>
+          <div style="font-size:11px;color:var(--txt2)">${esc(u.email)}</div>
+        </div>
+        <span class="role-badge ${roleCls}">${u.role}</span>
+        ${!isMe?`<select class="fi" style="width:auto;padding:4px 8px;font-size:11px" onchange="changeRole('${u.uid}',this.value)">
+          <option value="pending"${u.role==='pending'?' selected':''}>Pending</option>
+          <option value="member"${u.role==='member'?' selected':''}>Member</option>
+          <option value="admin"${u.role==='admin'?' selected':''}>Admin</option>
+        </select>`:''}
+      </div>`;
+    });
+    rows+=`</div>`;
+    rows+=`<div style="margin-top:16px;font-size:12px;color:var(--txt2)">New team members sign up at this URL and start as <em>pending</em> until you approve them here.</div>`;
+    const el = document.getElementById('team-list');
+    if(el) el.innerHTML = rows;
+  }, 0);
+  return h;
+}
+
+async function changeRole(uid, newRole){
+  pushUndo();
+  await updateUserRole(uid, newRole);
+  showToast('Role updated');
+}
+
+// ── MEMBER VIEW ────────────────────────────────────────────────────────────
+function renderMemberDash(){
+  detectBlocks();
+  const name = S.userProfile?.name || '';
+  const myStages = S.data.stages.filter(s=>(s.assignees||[]).includes(name));
+  const todayS = myStages.filter(s=>s.status!=='done'&&isTod(s.deadline));
+  const soonS = myStages.filter(s=>s.status!=='done'&&!isTod(s.deadline)&&isSoon(s.deadline)).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  const myBlocks = S.data.blocks.filter(b=>{const stg=S.data.stages.find(s=>s.id===b.stageId);return stg&&(stg.assignees||[]).includes(name)&&b.status!=='resolved'});
+  const sCtx=s=>{const dv=S.data.deliverables.find(x=>x.id===s.deliverableId);const p=dv?S.data.projects.find(x=>x.id===dv.projectId):null;return{dv,p}};
+  let h=`<div class="ph">Good ${new Date().getHours()<12?'morning':'afternoon'}, ${esc(name)}</div><div class="ps">${myStages.filter(s=>s.status==='done').length}/${myStages.length} of your stages done</div>`;
+  const uni=myBlocks.filter(b=>b.status==='unidentified');
+  const act=myBlocks.filter(b=>b.status==='active');
+  if(uni.length)h+=`<div class="sec"><div class="slbl d">⚠ Blocks to identify — before 11 am</div>${uni.map(b=>blockCard(b)).join('')}</div>`;
+  if(act.length)h+=`<div class="sec"><div class="slbl w">Your active blocks</div>${act.map(b=>blockCard(b)).join('')}</div>`;
+  if(todayS.length)h+=`<div class="sec"><div class="slbl w">Due today</div>${todayS.map(s=>{const{dv,p}=sCtx(s);return`<div class="card ck" data-a="goto-deliv" data-id="${s.deliverableId}" data-pid="${dv?.projectId||''}"><div class="rsb"><div><div class="ctitle">${esc(s.name)}</div><div class="cctx">${p?.name||''}${dv?' → '+esc(dv.name):''}</div></div>${statusPill(s.status)}</div></div>`}).join('')}</div>`;
+  if(soonS.length)h+=`<div class="sec"><div class="slbl">Coming up — 7 days</div>${soonS.map(s=>{const{dv,p}=sCtx(s);return`<div class="card ck" data-a="goto-deliv" data-id="${s.deliverableId}" data-pid="${dv?.projectId||''}"><div class="rsb"><div><div class="ctitle">${esc(s.name)}</div><div class="cctx">${p?.name||''}${dv?' → '+esc(dv.name):''} · ${fmt(s.deadline)}</div></div><div class="rc">${daysPill(s.deadline)}${statusPill(s.status)}</div></div></div>`}).join('')}</div>`;
+  if(!myStages.length)h+=`<div class="empty">No stages assigned to you yet. Ask an admin to assign you to stages.</div>`;
+  return h;
+}
+
+function renderMyWork(){
+  const name = S.userProfile?.name || '';
+  const myStages = S.data.stages.filter(s=>(s.assignees||[]).includes(name));
+  let h=`<div class="ph">My work</div><div class="ps">All stages assigned to you</div>`;
+  if(!myStages.length)return h+`<div class="empty">No stages assigned to you yet.</div>`;
+  // Group by project
+  const projIds=[...new Set(myStages.map(s=>{const dv=S.data.deliverables.find(d=>d.id===s.deliverableId);return dv?.projectId}).filter(Boolean))];
+  projIds.forEach(pid=>{
+    const proj=S.data.projects.find(p=>p.id===pid);
+    h+=`<div class="sec"><div class="slbl">${esc(proj?.name||'')}</div>`;
+    const projStages=myStages.filter(s=>{const dv=S.data.deliverables.find(d=>d.id===s.deliverableId);return dv?.projectId===pid});
+    h+=`<div class="card" style="padding:0 18px">`;
+    projStages.sort((a,b)=>(a.deadline||'zzz').localeCompare(b.deadline||'zzz')).forEach(s=>{
+      const dv=S.data.deliverables.find(d=>d.id===s.deliverableId);
+      const isB=S.data.blocks.some(b=>b.stageId===s.id&&b.status!=='resolved');
+      h+=`<div class="srow"><div class="sname-col"><div class="sname">${esc(s.name)}</div><div style="font-size:11px;color:var(--txt2);margin-top:2px">${dv?esc(dv.name):''} · ${fmt(s.deadline)}</div></div>${daysPill(s.deadline)}${statusPill(s.status,isB)}<button class="btn sm" data-a="edit-stage" data-id="${s.id}" data-name="${esc(s.name)}" data-status="${s.status}">Update</button></div>`;
+    });
+    h+=`</div></div>`;
+  });
+  return h;
+}
+
+
+// ─── derived ──────────────────────────────────────────────────────────────
+function detectBlocks(){
+  let chg=false;const nb=[...S.data.blocks];
+  S.data.stages.forEach(s=>{
+    if(s.status==='done'||!isOD(s.deadline))return;
+    if(nb.find(b=>b.stageId===s.id&&b.status!=='resolved'))return;
+    nb.push({id:gid(),stageId:s.id,description:'',resolutionTask:'',status:'unidentified',createdAt:new Date().toISOString()});chg=true;
+  });
+  if(chg){S.data.blocks=nb;save();}
+}
+function bCtx(block){
+  const stage=S.data.stages.find(x=>x.id===block.stageId);
+  const deliv=stage?S.data.deliverables.find(x=>x.id===stage.deliverableId):null;
+  const proj=deliv?S.data.projects.find(x=>x.id===deliv.projectId):null;
+  return{stage,deliv,proj};
+}
+function projFin(pid){
+  const ms=S.data.milestones.filter(m=>m.projectId===pid);
+  const p=S.data.projects.find(x=>x.id===pid);const cv=p?.contractValue||0;
+  const rec=ms.filter(m=>m.status==='received').reduce((a,m)=>a+Math.round(cv*m.percentage/100),0);
+  const pen=ms.filter(m=>m.status==='pending').reduce((a,m)=>a+Math.round(cv*m.percentage/100),0);
+  return{cv,rec,pen,pct:ms.reduce((a,m)=>a+Number(m.percentage),0)};
+}
+function daysPill(dd){const n=dTo(dd);if(n===null)return'';if(n<0)return`<span class="pill d">${Math.abs(n)}d overdue</span>`;if(n===0)return`<span class="pill w">due today</span>`;if(n<=7)return`<span class="pill i">in ${n}d</span>`;return`<span class="pill m">in ${n}d</span>`}
+function statusPill(status,isBlocked){if(isBlocked)return`<span class="pill d">blocked</span>`;const m={not_started:['m','not started'],in_progress:['i','in progress'],done:['s','done']};const[c,l]=m[status]||['m',status];return`<span class="pill ${c}">${l}</span>`}
+function urgPill(u){return`<span class="pill urg-${u[0]}">${u}</span>`}
+function typeBadge(dv){if(!dv.type)return'<span class="pill m">not configured</span>';if(dv.type==='design')return'<span class="pill i">design work</span>';if(dv.fulfillment==='outsourced')return'<span class="pill w">outsourced</span>';return'<span class="pill s">in-house</span>'}
+
+function blockCard(block){
+  const{stage,deliv,proj}=bCtx(block);if(!stage)return'';
+  const ctx=(proj?.name||'')+(deliv?` → ${esc(deliv.name)}`:'');
+  if(block.status==='unidentified')return`<div class="card cd"><div class="ctitle">${esc(stage.name)}</div><div class="cctx">${ctx} · ${fmt(stage.deadline)} · ${Math.abs(dTo(stage.deadline))}d overdue</div><button class="btn bd sm" data-a="identify" data-id="${block.id}" style="margin-top:8px">⚠ Identify</button></div>`;
+  return`<div class="card cw"><div class="ctitle">${esc(stage.name)}</div><div class="cctx">${ctx}</div>${block.description?`<div class="bq">${esc(block.description)}</div>`:''}${block.resolutionTask?`<div class="rtask">→ ${esc(block.resolutionTask)}</div>`:'<div class="notask">No resolution task</div>'}<div class="btn-row" style="margin-top:8px"><button class="btn sm" data-a="res-task" data-id="${block.id}">Edit task</button><button class="btn bs sm" data-a="resolve" data-id="${block.id}">✓ Resolved</button></div></div>`;
+}
+
+function ctBlock(pid){
+  const{cv,rec,pen,pct}=projFin(pid);
+  const ms=[...S.data.milestones.filter(m=>m.projectId===pid)].sort((a,b)=>(a.order||0)-(b.order||0));
+  let h=`<div class="sec"><div class="slbl">Commercial terms <button class="btn sm" data-a="add-ms" data-pid="${pid}" style="font-size:10px;padding:2px 8px">+ Milestone</button></div>`;
+  h+=`<div class="card"><div class="rsb" style="align-items:center"><div><div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--txt2);margin-bottom:3px">Contract value</div><div style="font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:22px">${cv?cur(cv):'Not set'}</div></div><button class="btn sm" data-a="edit-cv" data-pid="${pid}">${cv?'Edit':'Set'}</button></div>`;
+  if(ms.length){h+=`<div style="margin-top:14px;border-top:1px solid var(--bor);padding-top:4px">`;ms.forEach(m=>{const amt=cv?Math.round(cv*m.percentage/100):null;const isR=m.status==='received';h+=`<div class="ct-row"><div class="ct-lbl">${esc(m.label)}</div><div class="ct-pct">${m.percentage}%</div><div class="ct-amt">${amt?cur(amt):'—'}</div><button class="btn sm ${isR?'bs':'bw'}" data-a="tog-ms" data-id="${m.id}">${isR?'✓ Received':'⏳ Pending'}</button><button class="btn sm" data-a="edit-ms" data-id="${m.id}" data-pid="${pid}">Edit</button><button class="btn bd sm" data-a="del-ms" data-id="${m.id}">×</button></div>`});h+=`<div class="ct-footer"><span>Total: <strong>${pct}%</strong>${pct!==100?' <span style="color:var(--dan)">(≠100%)</span>':''}</span><span>Received: <strong style="color:#0A7050">${cur(rec)}</strong></span><span>Pending: <strong style="color:#855000">${cur(pen)}</strong></span></div></div>`;}
+  h+=`</div></div>`;return h;
+}
+
+// ─── deliverable page sections ─────────────────────────────────────────────
+const DESIGN_STATUSES=[
+  {v:'design_started',l:'Design started',c:'i'},
+  {v:'design_approved',l:'Design approved',c:'s'},
+  {v:'design_to_be_remodified',l:'To be remodified',c:'w'},
+  {v:'design_finished',l:'Design finished',c:'s'},
+  {v:'delayed',l:'Delayed',c:'d'},
+  {v:'urgently_need_approval',l:'Urgent: need approval',c:'d'}
+];
+
+function renderDesignWorkSection(dv){
+  const cur=DESIGN_STATUSES.find(s=>s.v===dv.designStatus);
+  const isFinished=dv.designStatus==='design_finished';
+  let h=`<div class="sec"><div class="slbl">Design status</div>`;
+  h+=`<div class="card">`;
+  h+=`<div class="rsb" style="align-items:flex-start;margin-bottom:16px">
+    <div>
+      ${cur?`<span class="pill ${cur.c}" style="font-size:12px;padding:4px 12px;margin-bottom:8px;display:inline-block">${cur.l}</span>`:'<span style="font-size:12px;color:var(--txt3);display:block;margin-bottom:8px">No status set</span>'}
+      <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--txt2)">
+        <span>Start: <strong>${dv.designStartDate?fmt(dv.designStartDate):'—'}</strong></span>
+        <span>End: <strong>${dv.designEndDate?fmt(dv.designEndDate):'—'}</strong></span>
+        <span>Assigned: <strong>${dv.designAssignee?esc(dv.designAssignee):'—'}</strong></span>
+      </div>
+    </div>
+    <button class="btn sm" data-a="edit-design" data-id="${dv.id}">Edit details</button>
+  </div>`;
+  h+=`<div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--txt2);margin-bottom:8px">Update status</div>`;
+  h+=`<div style="display:flex;gap:6px;flex-wrap:wrap">`;
+  DESIGN_STATUSES.forEach(s=>{
+    const isAct=dv.designStatus===s.v;
+    h+=`<button class="btn sm ${isAct?'bp':''}" data-a="set-design-status" data-id="${dv.id}" data-status="${s.v}">${s.l}</button>`;
+  });
+  h+=`</div></div></div>`;
+  if(isFinished||dv.siteWorkCreated){h+=renderSiteWorkStages(dv);}
+  return h;
+}
+
+function renderSiteWorkStages(dv){
+  const vendorItem=S.data.purchaseItems.find(p=>p.deliverableId===dv.id&&p.siteCategory==='site_vendor');
+  const rms=S.data.rawMaterials.filter(r=>r.deliverableId===dv.id);
+  const purItems=S.data.purchaseItems.filter(p=>p.deliverableId===dv.id&&p.status!=='paid'&&p.siteCategory!=='site_vendor');
+  const siteStages=S.data.stages.filter(s=>s.deliverableId===dv.id&&s.stageGroup==='site').sort((a,b)=>(a.stageOrder||0)-(b.stageOrder||0));
+
+  if(!vendorItem&&!rms.length&&!siteStages.length){
+    return`<div class="sec"><div class="slbl">Site work required</div><div class="card cs" style="text-align:center;padding:18px"><div style="font-size:13px;font-weight:500;margin-bottom:8px">Design finished — set up site work</div><div style="font-size:11px;color:var(--txt2);margin-bottom:14px">Define contractor, materials, and work stages — treated exactly like an in-house product.</div><button class="btn bp" data-a="create-site-stages" data-id="${dv.id}">Set up site work →</button></div></div>`;
+  }
+
+  let h=`<div class="sec"><div class="slbl">Site work</div>`;
+
+  // ── Contractor (vendor purchase item) ───────────────────────────────────────
+  if(vendorItem){
+    h+=`<div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt2);margin-bottom:8px">Contractor</div>`;
+    h+=purCard(vendorItem,false);
+  }
+
+  // ── Materials (same RM flow as product) ─────────────────────────────────────
+  const outOfStock=rms.filter(r=>!r.inStock);
+  h+=`<div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt2);margin:16px 0 8px">Site materials <button class="btn sm" data-a="add-rm" data-did="${dv.id}" style="font-size:10px;padding:2px 8px">+ Add</button></div>`;
+  if(!rms.length){
+    h+=`<div class="empty">No materials defined. Add tiles, paint, hardware, etc.</div>`;
+  } else {
+    h+=`<div class="card" style="padding:0 18px">`;
+    rms.forEach(r=>{
+      h+=`<div class="rm-row"><div style="flex:1;min-width:0"><div class="rm-name">${esc(r.name)}</div><div class="rm-cat">${esc(r.category)}</div></div><div class="rm-qty">${r.qty} ${esc(r.unit||'')}</div><button class="btn sm ${r.inStock?'bs':'bd'}" data-a="tog-rm" data-id="${r.id}">${r.inStock?'✓ In stock':'✗ Out of stock'}</button><button class="btn sm" data-a="edit-rm" data-id="${r.id}">Edit</button><button class="btn bd sm" data-a="del-rm" data-id="${r.id}">×</button></div>`;
+    });
+    h+=`</div>`;
+    if(outOfStock.length){
+      h+=`<div style="margin-top:8px"><button class="btn bw" data-a="push-purchase" data-did="${dv.id}">⚠ Push ${outOfStock.length} out-of-stock item${outOfStock.length>1?'s':''} to purchase list</button></div>`;
+    } else {
+      h+=`<div style="margin-top:8px;font-size:11px;color:var(--suc)">✓ All materials in stock</div>`;
+    }
+  }
+
+  // ── Material purchase items (from push) ─────────────────────────────────────
+  if(purItems.length){
+    h+=`<div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dan);margin:16px 0 8px">Material purchase list</div>`;
+    purItems.forEach(p=>{h+=purCard(p,false);});
+  }
+
+  // ── Site work stages (custom) ───────────────────────────────────────────────
+  h+=`<div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt2);margin:16px 0 8px">Work stages <button class="btn sm" data-a="open-add-site-stage" data-did="${dv.id}" style="font-size:10px;padding:2px 8px">+ Add stage</button></div>`;
+  if(!siteStages.length){
+    h+=`<div class="empty">No stages yet. Add e.g. Tiling, Painting, Civil work, Handover.</div>`;
+  } else {
+    h+=`<div class="card" style="padding:0 18px">`;
+    siteStages.forEach(s=>{
+      const isB=S.data.blocks.some(b=>b.stageId===s.id&&b.status!=='resolved');
+      h+=`<div class="srow"><div class="sname-col"><div class="sname">${esc(s.name)}</div><div style="display:flex;gap:6px;align-items:center;margin-top:3px">${s.deadline?`<span style="font-size:11px;color:var(--txt2)">${fmt(s.deadline)}</span>`:'<span style="font-size:11px;color:var(--txt3)">No deadline</span>'}${daysPill(s.deadline)}</div>${(s.assignees||[]).length?`<div class="assignee-chips">${s.assignees.map(a=>`<span class="chip">${esc(a)}</span>`).join('')}</div>`:''}</div>${statusPill(s.status,isB)}<button class="btn sm" data-a="edit-stage" data-id="${s.id}" data-name="${esc(s.name)}" data-status="${s.status}">Edit</button><button class="btn bd sm" data-a="del-stage" data-id="${s.id}">×</button></div>`;
+    });
+    h+=`</div>`;
+  }
+
+  h+=`</div>`;return h;
+}
+
+
+function renderAnalytics(){
+  const purPend=S.data.purchaseItems.filter(p=>p.status!=='paid').length;
+  const payPend=S.data.purchaseItems.filter(p=>p.status==='payment_pending').length;
+  const blkAct=S.data.blocks.filter(b=>b.status!=='resolved').length;
+  let h=`<div class="ph">Analytics</div><div class="ps">Project health at a glance</div>`;
+  h+=`<div class="fin-grid" style="margin-bottom:28px">
+    <div class="fin-cell"><div class="fin-lbl">Purchase active</div><div class="fin-val">${purPend}</div></div>
+    <div class="fin-cell"><div class="fin-lbl">Payments pending</div><div class="fin-val a">${payPend}</div></div>
+    <div class="fin-cell"><div class="fin-lbl">Active blocks</div><div class="fin-val ${blkAct>0?'a':''}">${blkAct}</div></div>
+  </div>`;
+  S.data.projects.forEach(proj=>{
+    const delivs=S.data.deliverables.filter(d=>d.projectId===proj.id);
+    const allStages=S.data.stages.filter(s=>delivs.map(d=>d.id).includes(s.deliverableId));
+    const done=allStages.filter(s=>s.status==='done').length;
+    const inProg=allStages.filter(s=>s.status==='in_progress').length;
+    const notStart=allStages.filter(s=>s.status==='not_started').length;
+    const blocked=S.data.blocks.filter(b=>{const stg=S.data.stages.find(s=>s.id===b.stageId);return stg&&delivs.map(d=>d.id).includes(stg.deliverableId)&&b.status!=='resolved'}).length;
+    const total=allStages.length;
+    const pct=total>0?Math.round((done/total)*100):0;
+    const byType={product:delivs.filter(d=>d.type==='product').length,design:delivs.filter(d=>d.type==='design').length,outsourced:delivs.filter(d=>d.fulfillment==='outsourced').length,none:delivs.filter(d=>!d.type).length};
+    const fin=projFin(proj.id);
+    h+=`<div class="card" style="margin-bottom:12px">
+      <div style="font-size:15px;font-weight:500;margin-bottom:4px">${esc(proj.name)}</div>
+      <div style="font-size:11px;color:var(--txt2);margin-bottom:12px">${fmt(proj.startDate)} → ${fmt(proj.endDate)}</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--txt2);margin-bottom:10px">
+        <span>${delivs.length} deliverables</span>
+        ${byType.product>0?`<span>${byType.product} in-house products</span>`:''}
+        ${byType.design>0?`<span>${byType.design} design work</span>`:''}
+        ${byType.outsourced>0?`<span>${byType.outsourced} outsourced</span>`:''}
+        ${byType.none>0?`<span style="color:var(--txt3)">${byType.none} not configured</span>`:''}
+      </div>
+      ${total>0?`
+      <div style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--txt2);margin-bottom:4px"><span>Stage completion</span><span><strong>${pct}%</strong> (${done}/${total})</span></div>
+        <div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden;border:1px solid var(--bor)">
+          <div style="height:100%;width:${pct}%;background:var(--suc);transition:width .3s"></div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--txt2);margin-top:6px">
+          ${done>0?`<span style="color:var(--suc)">✓ ${done} done</span>`:''}
+          ${inProg>0?`<span style="color:var(--inf)">${inProg} in progress</span>`:''}
+          ${notStart>0?`<span>${notStart} not started</span>`:''}
+          ${blocked>0?`<span style="color:var(--dan)">⚠ ${blocked} blocked</span>`:''}
+        </div>
+      </div>`:`<div style="font-size:11px;color:var(--txt3)">No stages set up yet</div>`}
+      ${fin.cv>0?`<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:11px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bor)"><span>Contract: <strong>${cur(fin.cv)}</strong></span><span style="color:var(--suc)">Received: <strong>${cur(fin.rec)}</strong></span><span style="color:var(--warn)">Pending: <strong>${cur(fin.pen)}</strong></span></div>`:''}
+    </div>`;
+  });
+  if(!S.data.projects.length)h+=`<div class="empty">No projects yet.</div>`;
+  return h;
+}
+
+function backBtn(){
+  if(S.page==='deliverable')return`<button class="btn sm" data-a="goto-back" style="margin-bottom:14px">← Back</button>`;
+  if(S.page==='project')return`<button class="btn sm" data-a="goto-back" style="margin-bottom:14px">← Back to Projects</button>`;
+  return'';
+}
+
+function renderSetupFlow(dv){
+  let h='';
+  // Step 1: type
+  if(!dv.type){
+    return`<div class="setup-card"><div class="setup-q">What type is this deliverable?</div><div class="setup-opts">
+      <button class="setup-btn" data-a="set-type" data-id="${dv.id}" data-val="product"><span class="icon">📦</span>Product</button>
+      <button class="setup-btn" data-a="set-type" data-id="${dv.id}" data-val="design"><span class="icon">✏️</span>Design work</button>
+    </div></div>`;
+  }
+  // Site work: one click initialise
+  if(dv.type==='site'&&!dv.stagesSetup){
+    return`<div class="setup-card"><div class="setup-q">Site work confirmed</div>
+      <div style="font-size:11px;color:var(--txt2);margin-bottom:14px">Add custom stages once you're in</div>
+      <button class="btn bp" data-a="init-site" data-id="${dv.id}">Set up →</button>
+    </div>`;
+  }
+  // Product: in-house or outsourced
+  if(dv.type==='product'&&!dv.fulfillment){
+    return`<div class="setup-card"><div class="setup-q">How is this product fulfilled?</div><div class="setup-opts">
+      <button class="setup-btn" data-a="set-fulfillment" data-id="${dv.id}" data-val="inhouse"><span class="icon">🏭</span>In-house</button>
+      <button class="setup-btn" data-a="set-fulfillment" data-id="${dv.id}" data-val="outsourced"><span class="icon">🚚</span>Outsourced</button>
+    </div></div>`;
+  }
+  // In-house: design done?
+  if(dv.type==='product'&&dv.fulfillment==='inhouse'&&!dv.stagesSetup){
+    return`<div class="setup-card"><div class="setup-q">Is design complete for this product?</div><div class="setup-opts">
+      <button class="setup-btn" data-a="init-inhouse" data-id="${dv.id}" data-design="done"><span class="icon">✅</span><span>Yes<br><span style="font-size:10px;color:var(--txt2)">go to production</span></span></button>
+      <button class="setup-btn" data-a="init-inhouse" data-id="${dv.id}" data-design="pending"><span class="icon">✏️</span><span>No<br><span style="font-size:10px;color:var(--txt2)">start with design</span></span></button>
+    </div></div>`;
+  }
+  // Outsourced: vendor
+  if(dv.type==='product'&&dv.fulfillment==='outsourced'&&!dv.stagesSetup){
+    const vendors=S.data.vendors;
+    return`<div class="setup-card"><div class="setup-q">Assign vendor & initialise purchase task</div>
+      <div style="text-align:left;max-width:300px;margin:0 auto">
+        <div class="ff"><label class="flbl">Vendor</label><select id="setup-vendor" class="fi"><option value="">— Select or add new —</option>${vendors.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join('')}</select></div>
+        <div class="ff" style="display:flex;gap:8px;align-items:center"><input type="text" id="setup-new-vendor" class="fi" placeholder="Or type new vendor name" style="flex:1"><button class="btn sm" data-a="quick-add-vendor">Add</button></div>
+      </div>
+      <button class="btn bp" data-a="init-outsourced" data-id="${dv.id}" style="margin-top:12px">Initialise →</button>
+    </div>`;
+  }
+  return h;
+}
+
+
+function renderRawMaterials(dv){
+  const isInhouse=dv.type==='product'&&dv.fulfillment==='inhouse';
+  const isSiteRM=dv.type==='design'&&dv.siteWorkCreated;
+  if(!isInhouse&&!isSiteRM)return'';
+  if(isInhouse){
+    const designStage=S.data.stages.find(s=>s.deliverableId===dv.id&&s.stageGroup==='design');
+    const designDone=!designStage||designStage.status==='done';
+    if(!designDone)return`<div class="sec"><div class="slbl">Raw materials</div><div class="card ci"><div style="font-size:12px;color:#1848A0">🔒 Mark <strong>Design</strong> as done to unlock raw material definition</div></div></div>`;
+  }
+  const rms=S.data.rawMaterials.filter(r=>r.deliverableId===dv.id);
+  const outOfStock=rms.filter(r=>!r.inStock);
+  let h=`<div class="sec"><div class="slbl">Raw materials <button class="btn sm" data-a="add-rm" data-did="${dv.id}" style="font-size:10px;padding:2px 8px">+ Add</button></div>`;
+  if(!rms.length){
+    h+=`<div class="card" style="text-align:center;padding:22px">
+      <div style="font-size:13px;font-weight:500;margin-bottom:6px">Design complete — define raw materials</div>
+      <div style="font-size:11px;color:var(--txt2);margin-bottom:14px">List every material needed. Out-of-stock items will be pushed to the Purchase list.</div>
+      <button class="btn bp" data-a="add-rm" data-did="${dv.id}">+ Add first material</button>
+    </div>`;
+  } else {
+    h+=`<div class="card" style="padding:0 18px">`;
+    rms.forEach(r=>{
+      h+=`<div class="rm-row">
+        <div style="flex:1;min-width:0"><div class="rm-name">${esc(r.name)}</div><div class="rm-cat">${esc(r.category)}</div></div>
+        <div class="rm-qty">${r.qty} ${esc(r.unit||'')}</div>
+        <button class="btn sm ${r.inStock?'bs':'bd'}" data-a="tog-rm" data-id="${r.id}">${r.inStock?'✓ In stock':'✗ Out of stock'}</button>
+        <button class="btn sm" data-a="edit-rm" data-id="${r.id}">Edit</button>
+        <button class="btn bd sm" data-a="del-rm" data-id="${r.id}">×</button>
+      </div>`;
+    });
+    h+=`</div>`;
+    if(outOfStock.length){
+      h+=`<div style="margin-top:8px"><button class="btn bw" data-a="push-purchase" data-did="${dv.id}">⚠ Push ${outOfStock.length} out-of-stock item${outOfStock.length>1?'s':''} to purchase list</button></div>`;
+    } else {
+      h+=`<div style="margin-top:8px;font-size:11px;color:var(--suc)">✓ All materials in stock — ready for production</div>`;
+    }
+  }
+  h+=`</div>`;
+  return h;
+}
+
+function renderPurchaseItems(dv){
+  const items=S.data.purchaseItems.filter(p=>p.deliverableId===dv.id&&p.status!=='received');
+  if(!items.length)return'';
+  let h=`<div class="sec"><div class="slbl d">Purchase list — ${items.length} item${items.length>1?'s':''} needed</div>`;
+  h+=`<div class="card" style="padding:0 18px">`;
+  items.forEach(p=>{
+    const vnd=S.data.vendors.find(v=>v.id===p.vendorId);
+    h+=`<div class="pur-row">
+      <div style="flex:1;min-width:0"><div class="pur-name">${esc(p.name)}</div><div class="pur-vendor">${vnd?esc(vnd.name):'No vendor set'}</div></div>
+      <div style="font-size:11px;color:var(--txt2);flex-shrink:0">${p.qty} ${esc(p.unit||'')}</div>
+      ${urgPill(p.urgency||'medium')}
+      <span class="pill ${p.status==='ordered'?'i':'m'}">${p.status}</span>
+      <button class="btn sm" data-a="edit-pur" data-id="${p.id}">Edit</button>
+      <button class="btn bs sm" data-a="mark-ordered" data-id="${p.id}">${p.status==='pending'?'Mark ordered':'Mark received'}</button>
+      <button class="btn bd sm" data-a="del-pur" data-id="${p.id}">×</button>
+    </div>`;
+  });
+  h+=`</div></div>`;
+  return h;
+}
+
+function renderProductionStages(dv){
+  const stages=S.data.stages.filter(s=>s.deliverableId===dv.id).sort((a,b)=>(a.stageOrder||0)-(b.stageOrder||0));
+  if(!dv.stagesSetup&&!stages.length)return'';
+  let h=`<div class="sec"><div class="slbl">${dv.type==='site'?'Site stages':'Production stages'} <button class="btn sm" data-a="open-add-stage" data-did="${dv.id}" style="font-size:10px;padding:2px 8px">+ Add stage</button></div>`;
+  if(!stages.length){
+    h+=`<div class="empty">No stages yet. Add your first stage — e.g. Cutting, Carpentry, Upholstery, etc.<br><br><button class="btn bp" data-a="open-add-stage" data-did="${dv.id}" style="margin-top:8px">+ Add stage</button></div>`;
+  } else {
+    h+=`<div class="card" style="padding:0 18px">`;
+    h+=stages.map(s=>{
+      const isB=S.data.blocks.some(b=>b.stageId===s.id&&b.status!=='resolved');
+      const assignees=s.assignees||[];
+      return`<div class="srow">
+        <div class="sname-col">
+          <div class="sname">${esc(s.name)}</div>
+          <div style="display:flex;gap:6px;align-items:center;margin-top:3px">${s.deadline?`<span style="font-size:11px;color:var(--txt2)">${fmt(s.deadline)}</span>`:'<span style="font-size:11px;color:var(--txt3)">No deadline set</span>'}${daysPill(s.deadline)}</div>
+          ${assignees.length?`<div class="assignee-chips">${assignees.map(a=>`<span class="chip">${esc(a)}</span>`).join('')}</div>`:''}
+        </div>
+        ${statusPill(s.status,isB)}
+        <button class="btn sm" data-a="edit-stage" data-id="${s.id}" data-name="${esc(s.name)}" data-status="${s.status}">Edit</button>
+        <button class="btn bd sm" data-a="del-stage" data-id="${s.id}">×</button>
+      </div>`;
+    }).join('');
+    h+=`</div>`;
+  }
+  h+=`</div>`;return h;
+}
+
+
+// ─── pages ─────────────────────────────────────────────────────────────────
+function pipelineHTML(p){
+  const st=p.status;
+  const ORDER=['pending','pi_received','advance_done','advance_not_needed','dispatched','received','payment_pending','paid'];
+  const idx=ORDER.indexOf(st);
+  const gte=(s)=>idx>=ORDER.indexOf(s);
+  const piDone=gte('pi_received');
+  const advDone=gte('advance_done')||st==='advance_not_needed';
+  const dispDone=gte('dispatched');
+  const recvDone=gte('received');
+  const payDone=st==='paid';
+  const payPend=st==='payment_pending';
+  const step=(lbl,done,active,paypend,val)=>`<div class="pip-step${done?' done':active?' active':paypend?' paypend':''}"><div class="pip-dot">${done?'✓':''}</div><div class="pip-lbl">${lbl}</div>${val?`<div class="pip-val">${val}</div>`:''}</div>`;
+  const line=(done)=>`<div class="pip-line${done?' done':''}"></div>`;
+  const advVal=st==='advance_not_needed'?'N/A':p.advanceAmount?cur(p.advanceAmount):'';
+  return`<div class="pipeline">
+    ${step('PI',piDone,st==='pending',false,p.piValue?cur(p.piValue):'')}
+    ${line(piDone)}
+    ${step('Advance',advDone,st==='pi_received',false,advVal)}
+    ${line(advDone)}
+    ${step('Dispatch',dispDone,advDone&&!dispDone,false,p.dispatchDate?fmt(p.dispatchDate):'')}
+    ${line(dispDone)}
+    ${step('Received',recvDone,dispDone&&!recvDone,false,p.receivedDate?fmt(p.receivedDate):'')}
+    ${line(recvDone)}
+    ${step('Payment',payDone,false,payPend,p.paymentAmount?cur(p.paymentAmount):'')}
+  </div>`;
+}
+function nextActionBtn(p){
+  const s=p.status;
+  if(s==='pending')return`<button class="btn bp sm" data-a="pur-next" data-id="${p.id}" data-next="pi_received">Mark PI received</button>`;
+  if(s==='pi_received')return`<div class="btn-row"><button class="btn bs sm" data-a="pur-next" data-id="${p.id}" data-next="advance_done">Advance paid</button><button class="btn sm" data-a="pur-next" data-id="${p.id}" data-next="advance_not_needed">No advance needed</button></div>`;
+  if(s==='advance_done'||s==='advance_not_needed')return`<button class="btn bp sm" data-a="pur-next" data-id="${p.id}" data-next="dispatched">Mark dispatched</button>`;
+  if(s==='dispatched')return`<button class="btn bp sm" data-a="pur-next" data-id="${p.id}" data-next="received">Mark received</button>`;
+  if(s==='received')return`<button class="btn bw sm" data-a="pur-next" data-id="${p.id}" data-next="payment_pending">→ Move to payment pending</button>`;
+  if(s==='payment_pending')return`<button class="btn bs sm" data-a="pur-next" data-id="${p.id}" data-next="paid">Mark paid ✓</button>`;
+  return`<span style="font-size:11px;color:var(--suc)">✓ Complete</span>`;
+}
+function purCard(p,showProject){
+  const vnd=S.data.vendors.find(v=>v.id===p.vendorId);
+  const dv=S.data.deliverables.find(x=>x.id===p.deliverableId);
+  const proj=dv?S.data.projects.find(x=>x.id===dv.projectId):null;
+  const urgCls={high:'d',medium:'w',low:'m'}[p.urgency]||'m';
+  return`<div class="card" style="margin-bottom:10px">
+    <div class="rsb" style="align-items:flex-start">
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <div style="font-size:14px;font-weight:500">${esc(p.name)}</div>
+          <span class="pill ${urgCls}">${p.urgency||'medium'}</span>
+        </div>
+        <div style="font-size:11px;color:var(--txt2);margin-top:3px">
+          ${showProject&&proj?`${esc(proj.name)} → `:''}${dv?esc(dv.name):''} &nbsp;·&nbsp; ${p.qty} ${esc(p.unit||'')}
+          ${vnd?` &nbsp;·&nbsp; <strong>${esc(vnd.name)}</strong>`:'<span style="color:var(--dan)"> &nbsp;·&nbsp; No vendor set</span>'}
+          ${p.piNumber?` &nbsp;·&nbsp; PI: ${esc(p.piNumber)}`:''}
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn sm" data-a="edit-pur" data-id="${p.id}">Edit</button>
+        <button class="btn bd sm" data-a="del-pur" data-id="${p.id}">×</button>
+      </div>
+    </div>
+    ${pipelineHTML(p)}
+    <div style="margin-top:6px">${nextActionBtn(p)}</div>
+  </div>`;
+}
+function renderPurchasePage(){
+  const urgOrder={high:0,medium:1,low:2};
+  const active=S.data.purchaseItems.filter(p=>p.status!=='paid').sort((a,b)=>(urgOrder[a.urgency||'medium']||1)-(urgOrder[b.urgency||'medium']||1));
+  const paid=S.data.purchaseItems.filter(p=>p.status==='paid').slice(-10).reverse();
+  const high=active.filter(p=>p.urgency==='high');
+  const med=active.filter(p=>!p.urgency||p.urgency==='medium');
+  const low=active.filter(p=>p.urgency==='low');
+  let h=`<div class="rsb" style="margin-bottom:22px;align-items:center"><div><div class="ph">Purchase list</div><div class="ps">${active.filter(p=>p.status==='pending').length} pending · ${active.filter(p=>p.status!=='pending').length} in progress · ${paid.length} completed</div></div></div>`;
+  if(!active.length)h+=`<div class="empty">No active purchases. When raw materials are pushed from a deliverable, they appear here.</div>`;
+  const sec=(items,lbl,cls)=>{if(!items.length)return'';return`<div class="sec"><div class="slbl ${cls}">${lbl}</div>${items.map(p=>purCard(p,true)).join('')}</div>`};
+  h+=sec(high,'🔴 High urgency','d');
+  h+=sec(med,'Medium urgency','w');
+  h+=sec(low,'Low urgency','');
+  if(paid.length){h+=`<div class="sec"><div class="slbl s">Completed</div>${paid.map(p=>`<div class="card" style="margin-bottom:7px;opacity:.4"><div style="font-size:13px;font-weight:500;text-decoration:line-through">${esc(p.name)}</div><div style="font-size:11px;color:var(--txt2)">${S.data.deliverables.find(x=>x.id===p.deliverableId)?.name||''}</div></div>`).join('')}</div>`;}
+  return h;
+}
+function renderPaymentsPage(){
+  const payPend=S.data.purchaseItems.filter(p=>p.status==='payment_pending');
+  const paid=S.data.purchaseItems.filter(p=>p.status==='paid').slice(-10).reverse();
+  const totalDue=payPend.reduce((a,p)=>a+(p.paymentAmount||0),0);
+  let h=`<div class="rsb" style="margin-bottom:18px;align-items:flex-start"><div><div class="ph">Vendor payments pending</div><div class="ps">${payPend.length} payment${payPend.length!==1?'s':''} due${totalDue>0?' · '+cur(totalDue)+' total':''}</div></div></div>`;
+  if(!payPend.length){h+=`<div class="empty">No payments pending. Items move here after goods are received.</div>`;}
+  else{
+    // group by vendor
+    const vendorIds=[...new Set(payPend.map(p=>p.vendorId||'__none__'))];
+    vendorIds.forEach(vid=>{
+      const vnd=S.data.vendors.find(v=>v.id===vid);
+      const items=payPend.filter(p=>(p.vendorId||'__none__')===vid);
+      const vTotal=items.reduce((a,p)=>a+(p.paymentAmount||0),0);
+      h+=`<div class="sec">
+        <div class="slbl w">${vnd?esc(vnd.name):'No vendor set'} ${vTotal>0?`<span style="font-weight:500;color:var(--txt)">${cur(vTotal)}</span>`:''}
+        </div>`;
+      items.forEach(p=>{
+        const dv=S.data.deliverables.find(x=>x.id===p.deliverableId);
+        const proj=dv?S.data.projects.find(x=>x.id===dv.projectId):null;
+        h+=`<div class="card cw" style="margin-bottom:8px">
+          <div class="rsb" style="align-items:flex-start">
+            <div>
+              <div style="font-size:14px;font-weight:500">${esc(p.name)}</div>
+              <div style="font-size:11px;color:var(--txt2);margin-top:3px">${proj?esc(proj.name)+' → ':''}${dv?esc(dv.name):''} &nbsp;·&nbsp; ${p.qty} ${esc(p.unit||'')}${p.receivedDate?` &nbsp;·&nbsp; Received ${fmt(p.receivedDate)}`:''}</div>
+              ${p.piNumber?`<div style="font-size:11px;color:var(--txt2);margin-top:2px">PI: ${esc(p.piNumber)}${p.piDate?' · '+fmt(p.piDate):''}</div>`:''}
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <div style="font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:18px;color:var(--warn)">${p.paymentAmount?cur(p.paymentAmount):'Amount not set'}</div>
+              <div style="font-size:10px;color:var(--txt3);margin-top:2px">due to ${vnd?esc(vnd.name):'vendor'}</div>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:10px">
+            <button class="btn sm" data-a="edit-pur" data-id="${p.id}">Edit</button>
+            <button class="btn bs" data-a="pur-next" data-id="${p.id}" data-next="paid">Mark paid ✓</button>
+          </div>
+        </div>`;
+      });
+      h+=`</div>`;
+    });
+  }
+  if(paid.length){h+=`<div class="sec"><div class="slbl s">Recently paid</div>${paid.map(p=>{const vnd=S.data.vendors.find(v=>v.id===p.vendorId);return`<div class="card" style="margin-bottom:6px;opacity:.4"><div style="display:flex;justify-content:space-between"><span style="font-size:13px;font-weight:500;text-decoration:line-through">${esc(p.name)}</span><span style="font-size:12px">${p.paymentAmount?cur(p.paymentAmount):''}</span></div><div style="font-size:11px;color:var(--txt2)">${vnd?esc(vnd.name):''}</div></div>`}).join('')}</div>`;}
+  return h;
+}
+
+
+function renderDash(){
+  detectBlocks();
+  const now=new Date();
+  const ds=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  const uni=S.data.blocks.filter(b=>b.status==='unidentified');
+  const act=S.data.blocks.filter(b=>b.status==='active');
+  const todS=S.data.stages.filter(s=>s.status!=='done'&&isTod(s.deadline));
+  const soonS=S.data.stages.filter(s=>s.status!=='done'&&!isTod(s.deadline)&&isSoon(s.deadline)).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  const urgPur=S.data.purchaseItems.filter(p=>p.status==='pending'&&p.urgency==='high');
+  const sCtx=s=>{const dv=S.data.deliverables.find(x=>x.id===s.deliverableId);const p=dv?S.data.projects.find(x=>x.id===dv.projectId):null;return{dv,p}};
+  const done=S.data.stages.filter(s=>s.status==='done').length,total=S.data.stages.length;
+  let h=`<div class="ph">${ds}</div><div class="ps">${S.data.projects.length} projects · ${done}/${total} stages done · ${S.data.purchaseItems.filter(p=>p.status==='pending').length} purchases pending</div>`;
+  if(uni.length)h+=`<div class="sec"><div class="slbl d">⚠ Blocks to identify — before 11 am</div>${uni.map(b=>blockCard(b)).join('')}</div>`;
+  if(act.length)h+=`<div class="sec"><div class="slbl w">Active blocks</div>${act.map(b=>blockCard(b)).join('')}</div>`;
+  if(!uni.length&&!act.length&&total>0)h+=`<div class="sec"><div class="card cs" style="text-align:center;padding:14px"><div style="color:#0A7050;font-weight:500">✓ No active blocks</div></div></div>`;
+  if(urgPur.length)h+=`<div class="sec"><div class="slbl d">🔴 High urgency purchases pending</div>${urgPur.map(p=>{const dv=S.data.deliverables.find(x=>x.id===p.deliverableId);const vnd=S.data.vendors.find(v=>v.id===p.vendorId);return`<div class="card cd"><div class="ctitle">${esc(p.name)}</div><div class="cctx">${dv?esc(dv.name):''} · Vendor: ${vnd?esc(vnd.name):'not set'} · ${p.qty} ${esc(p.unit||'')}</div></div>`}).join('')}</div>`;
+  if(todS.length)h+=`<div class="sec"><div class="slbl w">Due today</div>${todS.map(s=>{const{dv,p}=sCtx(s);return`<div class="card ck" data-a="goto-deliv" data-id="${s.deliverableId}" data-pid="${dv?.projectId||''}"><div class="rsb"><div><div class="ctitle">${esc(s.name)}</div><div class="cctx">${p?.name||''}${dv?' → '+esc(dv.name):''}</div></div>${statusPill(s.status)}</div></div>`}).join('')}</div>`;
+  if(soonS.length)h+=`<div class="sec"><div class="slbl">Coming up — 7 days</div>${soonS.map(s=>{const{dv,p}=sCtx(s);return`<div class="card ck" data-a="goto-deliv" data-id="${s.deliverableId}" data-pid="${dv?.projectId||''}"><div class="rsb"><div><div class="ctitle">${esc(s.name)}</div><div class="cctx">${p?.name||''}${dv?' → '+esc(dv.name):''} · ${fmt(s.deadline)}</div></div><div class="rc">${daysPill(s.deadline)}${statusPill(s.status)}</div></div></div>`}).join('')}</div>`;
+  return h;
+}
+
+function renderProjects(){
+  let h=`<div class="rsb" style="margin-bottom:22px;align-items:center"><div><div class="ph">Projects</div><div class="ps">${S.data.projects.length} projects</div></div><button class="btn bp" data-a="add-proj">+ New project</button></div>`;
+  if(!S.data.projects.length)return h+`<div class="empty">No projects.</div>`;
+  h+=S.data.projects.map(p=>{
+    const dIds=S.data.deliverables.filter(dv=>dv.projectId===p.id).map(dv=>dv.id);
+    const ss=S.data.stages.filter(s=>dIds.includes(s.deliverableId));
+    const blk=ss.filter(s=>s.status!=='done'&&isOD(s.deadline)).length;
+    const fin=projFin(p.id);
+    return`<div class="card ck${blk>0?' cd':''}" data-a="goto-proj" data-id="${p.id}">
+      <div class="rsb"><div style="flex:1">
+        <div class="ctitle-lg">${esc(p.name)}</div>
+        <div class="cdates">${fmt(p.startDate)} → ${fmt(p.endDate)}</div>
+        <div style="font-size:11px;color:var(--txt3);margin-top:4px">${dIds.length} deliverables · ${ss.filter(s=>s.status==='done').length}/${ss.length} stages${blk>0?` · <span style="color:var(--dan)">${blk} blocked</span>`:''}</div>
+        ${fin.cv>0?`<div class="fin-grid" style="margin-top:10px"><div class="fin-cell"><div class="fin-lbl">Contract value</div><div class="fin-val">${cur(fin.cv)}</div></div><div class="fin-cell"><div class="fin-lbl">Received</div><div class="fin-val g">${cur(fin.rec)}</div></div><div class="fin-cell"><div class="fin-lbl">Pending</div><div class="fin-val a">${cur(fin.pen)}</div></div></div>`:''}
+      </div>${blk>0?`<span class="pill d" style="flex-shrink:0">${blk} blocked</span>`:''}</div>
+    </div>`;
+  }).join('');
+  return h;
+}
+
+function renderProject(){
+  const proj=S.data.projects.find(p=>p.id===S.ctx.projectId);
+  if(!proj)return`<div class="empty">Not found.</div>`;
+  const delivs=S.data.deliverables.filter(dv=>dv.projectId===proj.id);
+  const cats=[...new Set(delivs.map(dv=>dv.category))];
+  const fin=projFin(proj.id);
+  let h=backBtn()+`<div class="crumb"><span class="cl" data-a="goto-page" data-page="projects">Projects</span><span class="csep">›</span><span>${esc(proj.name)}</span></div>`;
+  h+=`<div class="rsb" style="margin-bottom:8px;align-items:flex-start"><div><div class="ph">${esc(proj.name)}</div><div class="ps">${fmt(proj.startDate)} → ${fmt(proj.endDate)}</div></div><div class="btn-row"><button class="btn bp" data-a="add-deliv">+ Deliverable</button><button class="btn bd sm" data-a="del-proj" data-id="${proj.id}">Delete</button></div></div>`;
+  if(fin.cv>0)h+=`<div class="fin-grid"><div class="fin-cell"><div class="fin-lbl">Contract value</div><div class="fin-val">${cur(fin.cv)}</div></div><div class="fin-cell"><div class="fin-lbl">Received</div><div class="fin-val g">${cur(fin.rec)}</div></div><div class="fin-cell"><div class="fin-lbl">Pending</div><div class="fin-val a">${cur(fin.pen)}</div></div></div>`;
+  h+=ctBlock(proj.id);
+  h+=`<div class="sec"><div class="slbl">Deliverables <span style="color:var(--txt3);font-size:10px">${delivs.length} items</span></div>`;
+  if(!delivs.length)h+=`<div class="empty">No deliverables yet.</div>`;
+  else{
+    h+=`<div class="card" style="padding:0 18px">`;
+    cats.forEach(cat=>{
+      const items=delivs.filter(dv=>dv.category===cat);
+      const catTotal=items.reduce((a,dv)=>a+dv.amount,0);
+      h+=`<div class="cat-hdr">${esc(cat)}</div>`;
+      items.forEach(dv=>{
+        const hasBlk=S.data.blocks.some(b=>{const stg=S.data.stages.find(s=>s.id===b.stageId);return stg?.deliverableId===dv.id&&b.status!=='resolved'});
+        const stgCnt=S.data.stages.filter(s=>s.deliverableId===dv.id).length;
+        h+=`<div class="drow" style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--bor)">
+          <div class="drow-name" style="cursor:pointer;flex:1;min-width:0" data-a="goto-deliv" data-id="${dv.id}" data-pid="${proj.id}">${esc(dv.name)}<br><span style="font-size:10px;color:var(--txt3)">${typeBadge(dv)}${hasBlk?` <span class="pill d" style="font-size:9px">blocked</span>`:''}</span></div>
+          <div class="drow-qty">${dv.qty} ${esc(dv.unit)}</div>
+          <div class="drow-rate">${cur(dv.rate)}</div>
+          <div class="drow-amt">${cur(dv.amount)}</div>
+          <div style="font-size:11px;color:var(--txt3);flex-shrink:0">${stgCnt?stgCnt+' stages':'—'}</div>
+          <button class="${dv.type?'btn sm':'btn bp sm'}" data-a="${dv.type?'reconfigure':'goto-deliv'}" data-id="${dv.id}" data-pid="${proj.id}" style="flex-shrink:0;font-size:10px;padding:3px 9px">${dv.type?'⚙ Reconfigure':'Configure →'}</button>
+          <button class="btn bd sm" data-a="del-deliv" data-id="${dv.id}" style="flex-shrink:0">×</button>
+        </div>`;
+      });
+      h+=`<div class="cat-total">Subtotal: <strong>${cur(catTotal)}</strong></div>`;
+    });
+    h+=`</div>`;
+  }
+  h+=`</div>`;return h;
+}
+
+function renderDeliverable(){
+  const dv=S.data.deliverables.find(x=>x.id===S.ctx.delivId);
+  const proj=S.data.projects.find(p=>p.id===S.ctx.projectId);
+  if(!dv)return`<div class="empty">Not found.</div>`;
+  let h=`<div class="crumb"><span class="cl" data-a="goto-page" data-page="projects">Projects</span><span class="csep">›</span><span class="cl" data-a="goto-proj" data-id="${proj?.id||''}">${esc(proj?.name||'')}</span><span class="csep">›</span><span>${esc(dv.name)}</span></div>`;
+  h+=`<div class="rsb" style="margin-bottom:6px;align-items:flex-start">
+    <div><div class="ph">${esc(dv.name)}</div>
+    <div class="d-meta"><span><strong>${dv.qty} ${esc(dv.unit)}</strong></span><span>×</span><span><strong>${cur(dv.rate)}</strong></span><span>=</span><span><strong>${cur(dv.amount)}</strong></span><span style="color:var(--txt3)">· ${esc(dv.category)}</span><span>${typeBadge(dv)}</span></div></div>
+    
+  </div>`;
+  if(dv.type==='design'){
+    h+=renderDesignWorkSection(dv);
+  } else {
+    h+=renderSetupFlow(dv);
+    if(dv.stagesSetup){
+      h+=renderPurchaseItems(dv);
+      h+=renderProductionStages(dv);
+    }
+  }
+  return backBtn()+h;
+}
+
+function renderBlocks(){
+  detectBlocks();
+  const uni=S.data.blocks.filter(b=>b.status==='unidentified');
+  const act=S.data.blocks.filter(b=>b.status==='active');
+  const res=S.data.blocks.filter(b=>b.status==='resolved').slice(-8).reverse();
+  let h=`<div class="ph">Blocks</div><div class="ps">${uni.length} to identify · ${act.length} in resolution</div>`;
+  if(uni.length)h+=`<div class="sec"><div class="slbl d">To identify — before 11 am</div>${uni.map(b=>blockCard(b)).join('')}</div>`;
+  if(act.length)h+=`<div class="sec"><div class="slbl w">In resolution</div>${act.map(b=>blockCard(b)).join('')}</div>`;
+  if(!uni.length&&!act.length)h+=`<div class="empty">No active blocks.</div>`;
+  if(res.length)h+=`<div class="sec"><div class="slbl s">Recently resolved</div>${res.map(b=>{const{stage,proj}=bCtx(b);return`<div class="card" style="opacity:.4;margin-bottom:7px"><div class="ctitle" style="text-decoration:line-through">${esc(stage?.name||'')}</div><div class="cctx">${esc(proj?.name||'')}</div>${b.description?`<div class="bq">${esc(b.description)}</div>`:''}</div>`}).join('')}</div>`;
+  return h;
+}
+
+// ─── modal ─────────────────────────────────────────────────────────────────
+function renderModal(){
+  if(!S.modal)return'';
+  const m=S.modal;let body='';
+  const vendors=S.data.vendors;const workers=S.data.workers;
+  if(m.type==='proj'){body=`<div class="ff"><label class="flbl">Project name</label><input type="text" id="mf-name" class="fi" value="${esc(m.v?.name||'')}" placeholder="Client — Project type"></div><div class="ff2"><div class="ff"><label class="flbl">Start</label><input type="date" id="mf-start" class="fi" value="${m.v?.startDate||''}"></div><div class="ff"><label class="flbl">End</label><input type="date" id="mf-end" class="fi" value="${m.v?.endDate||''}"></div></div><div class="ff"><label class="flbl">Contract value (₹)</label><input type="number" id="mf-cv" class="fi" value="${m.v?.contractValue||''}" min="0"></div>`;}
+  else if(m.type==='deliv'){body=`<div class="ff"><label class="flbl">Name</label><input type="text" id="mf-name" class="fi" placeholder="e.g. Bed"></div><div class="ff2"><div class="ff"><label class="flbl">Qty</label><input type="number" id="mf-qty" class="fi" placeholder="1" min="0"></div><div class="ff"><label class="flbl">Unit</label><input type="text" id="mf-unit" class="fi" placeholder="nos"></div></div><div class="ff2"><div class="ff"><label class="flbl">Rate (₹)</label><input type="number" id="mf-rate" class="fi" placeholder="0"></div><div class="ff"><label class="flbl">Category</label><input type="text" id="mf-cat" class="fi" placeholder="e.g. Furniture"></div></div>`;}
+  else if(m.type==='cv'){body=`<div class="ff"><label class="flbl">Contract value (₹)</label><input type="number" id="mf-cv" class="fi" value="${m.current||''}" min="0"></div>`;}
+  else if(m.type==='ms'){body=`<div class="ff"><label class="flbl">Label</label><input type="text" id="mf-label" class="fi" value="${esc(m.label||'')}" placeholder="e.g. 50% Advance"></div><div class="ff2"><div class="ff"><label class="flbl">Percentage</label><input type="number" id="mf-pct" class="fi" value="${m.pct||''}" min="1" max="100"></div><div class="ff"><label class="flbl">Status</label><select id="mf-mstatus" class="fi"><option value="pending"${(m.mstatus||'pending')==='pending'?' selected':''}>⏳ Pending</option><option value="received"${m.mstatus==='received'?' selected':''}>✓ Received</option></select></div></div>`;}
+  else if(m.type==='addStage'){body=`<div class="ff"><label class="flbl">Stage name</label><input type="text" id="mf-name" class="fi" placeholder="e.g. Cutting, Carpentry, Polish..."></div><div class="ff"><label class="flbl">Deadline (optional)</label><input type="date" id="mf-dl" class="fi"></div>`;}
+  else if(m.type==='stage'){body=`<div style="font-size:12px;color:var(--txt2);margin-bottom:14px">${esc(m.stageName)}</div>
+    <div class="ff"><label class="flbl">Deadline</label><input type="date" id="mf-dl" class="fi" value="${m.deadline||''}"></div>
+    <div class="ff"><label class="flbl">Status</label><select id="mf-status" class="fi"><option value="not_started"${m.status==='not_started'?' selected':''}>Not started</option><option value="in_progress"${m.status==='in_progress'?' selected':''}>In progress</option><option value="done"${m.status==='done'?' selected':''}>Done</option></select></div>
+    <div class="ff"><label class="flbl">Assignees (from team)</label><div id="assignee-checks" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${workers.map(w=>`<label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;padding:4px 8px;border:1px solid var(--bor);border-radius:4px"><input type="checkbox" value="${esc(w.name)}"${(m.assignees||[]).includes(w.name)?' checked':''}> ${esc(w.name)}</label>`).join('')}</div>
+    <div style="display:flex;gap:6px"><input type="text" id="mf-new-worker" class="fi" placeholder="Add new person to team" style="flex:1"><button class="btn sm" data-a="quick-add-worker">Add</button></div></div>`;}
+  else if(m.type==='rm'){body=`<div class="ff"><label class="flbl">Material name</label><input type="text" id="mf-name" class="fi" value="${esc(m.name||'')}" placeholder="e.g. Teak wood"></div>
+    <div class="ff"><label class="flbl">Category</label><select id="mf-cat" class="fi">${RM_CATS.map(c=>`<option value="${esc(c)}"${m.cat===c?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
+    <div class="ff2"><div class="ff"><label class="flbl">Quantity</label><input type="number" id="mf-qty" class="fi" value="${m.qty||''}" min="0"></div><div class="ff"><label class="flbl">Unit</label><input type="text" id="mf-unit" class="fi" value="${esc(m.unit||'')}" placeholder="sq.ft / nos / kg"></div></div>
+    <div class="ff"><label class="flbl">Stock status</label><select id="mf-stock" class="fi"><option value="1"${m.inStock!==false?' selected':''}>✓ In stock</option><option value="0"${m.inStock===false?' selected':''}>✗ Out of stock</option></select></div>`;}
+  else if(m.type==='pur'){body=`
+    <div style="font-size:12px;font-weight:500;color:var(--txt);margin-bottom:14px">${esc(m.name)}</div>
+    <div class="ff2">
+      <div class="ff"><label class="flbl">Qty</label><input type="number" id="mf-qty" class="fi" value="${m.qty||1}" min="0"></div>
+      <div class="ff"><label class="flbl">Unit</label><input type="text" id="mf-unit" class="fi" value="${esc(m.unit||'')}"></div>
+    </div>
+    <div class="ff2">
+      <div class="ff"><label class="flbl">Urgency</label><select id="mf-urg" class="fi"><option value="high"${m.urgency==='high'?' selected':''}>🔴 High</option><option value="medium"${(m.urgency||'medium')==='medium'?' selected':''}>🟡 Medium</option><option value="low"${m.urgency==='low'?' selected':''}>⚪ Low</option></select></div>
+      <div class="ff"></div>
+    </div>
+    <div class="ff"><label class="flbl">Vendor</label><select id="mf-vendor" class="fi"><option value="">— Select —</option>${vendors.map(v=>`<option value="${v.id}"${m.vendorId===v.id?' selected':''}>${esc(v.name)}</option>`).join('')}</select>
+    <div style="display:flex;gap:6px;margin-top:6px"><input type="text" id="mf-new-vendor" class="fi" placeholder="Or add new vendor" style="flex:1"><button class="btn sm" data-a="quick-add-vendor">Add</button></div></div>
+    <div style="border-top:1px solid var(--bor);padding-top:13px">
+      <div class="ff2">
+        <div class="ff"><label class="flbl">PI number</label><input type="text" id="mf-pinum" class="fi" value="${esc(m.piNumber||'')}" placeholder="PI/2026/001"></div>
+        <div class="ff"><label class="flbl">PI date</label><input type="date" id="mf-pidate" class="fi" value="${m.piDate||''}"></div>
+      </div>
+      <div class="ff"><label class="flbl">PI value (₹)</label><input type="number" id="mf-pival" class="fi" value="${m.piValue||''}" min="0" placeholder="0"></div>
+    </div>
+    <div style="border-top:1px solid var(--bor);padding-top:13px">
+      <div class="ff2">
+        <div class="ff"><label class="flbl">Advance needed?</label><select id="mf-advneed" class="fi"><option value="1"${m.advanceNeeded!==false?' selected':''}>Yes</option><option value="0"${m.advanceNeeded===false?' selected':''}>No</option></select></div>
+        <div class="ff"><label class="flbl">Advance amount (₹)</label><input type="number" id="mf-adv" class="fi" value="${m.advanceAmount||''}" min="0" placeholder="0"></div>
+      </div>
+      <div class="ff"><label class="flbl">Final payment amount (₹)</label><input type="number" id="mf-pay" class="fi" value="${m.paymentAmount||''}" min="0" placeholder="0"></div>
+    </div>
+  `;}
+  else if(m.type==='designEdit'){body=`
+    <div class="ff2"><div class="ff"><label class="flbl">Start date</label><input type="date" id="mf-start" class="fi" value="${m.startDate||''}"></div><div class="ff"><label class="flbl">End date</label><input type="date" id="mf-end" class="fi" value="${m.endDate||''}"></div></div>
+    <div class="ff"><label class="flbl">Assigned to</label>
+      <select id="mf-assign" class="fi"><option value="">— Unassigned —</option>${S.data.workers.map(w=>`<option value="${esc(w.name)}"${m.assignee===w.name?' selected':''}>${esc(w.name)}</option>`).join('')}</select>
+      <div style="display:flex;gap:6px;margin-top:6px"><input type="text" id="mf-new-worker" class="fi" placeholder="Or add new team member" style="flex:1"><button class="btn sm" data-a="quick-add-worker">Add</button></div>
+    </div>
+  `;}
+  else if(m.type==='identify'){body=`<div style="font-size:12px;color:var(--txt2);margin-bottom:14px">Stage: <strong style="color:var(--txt)">${esc(m.stageName)}</strong>${m.projName?' · '+esc(m.projName):''}</div><div class="ff"><label class="flbl">What is blocking this?</label><textarea id="mf-desc" class="fi" rows="3" placeholder="Describe the block"></textarea></div><div class="ff"><label class="flbl">Resolution task</label><textarea id="mf-res" class="fi" rows="2" placeholder="What needs to happen?"></textarea></div>`;}
+  else if(m.type==='resTask'){body=`${m.blockDesc?`<div style="font-size:12px;color:var(--txt2);font-style:italic;margin-bottom:14px">"${esc(m.blockDesc)}"</div>`:''}<div class="ff"><label class="flbl">Resolution task</label><textarea id="mf-res" class="fi" rows="3">${esc(m.resolutionTask||'')}</textarea></div>`;}
+  else if(m.type==='addVendor'){body=`<div class="ff"><label class="flbl">Vendor name</label><input type="text" id="mf-name" class="fi" placeholder="e.g. Rajesh Timbers"></div><div class="ff"><label class="flbl">Speciality (optional)</label><input type="text" id="mf-spec" class="fi" placeholder="e.g. Timber supplier"></div><div class="ff"><label class="flbl">Contact (optional)</label><input type="text" id="mf-contact" class="fi" placeholder="Phone / email"></div>`;}
+  return`<div class="modal-overlay" id="moverlay"><div class="modal"><div class="mtitle">${m.title}</div>${body}<div class="mft"><button class="btn sm" data-a="close-modal">Cancel</button><button class="btn bp sm" data-a="save-modal">Save</button></div></div></div>`;
+}
+
+// ─── render ────────────────────────────────────────────────────────────────
+function render(){
+  if(!IS_FB){ renderSetupGuide(); return; }
+  if(!S.user){ renderLoginScreen(); return; }
+  if(!S.userProfile){ renderLoginScreen('Loading profile...'); return; }
+  if(S.userProfile.role==='pending'){ renderPendingScreen(); return; }
+
+  const isAdmin = S.userProfile.role==='admin';
+
+  // Member: simplified view
+  if(!isAdmin){
+    const page = S.page==='allblocks'?renderBlocks():S.page==='mywork'?renderMyWork():renderMemberDash();
+    document.getElementById('app').innerHTML=`
+      <nav class="nav"><div class="logo">OPS</div>
+        <button class="nbtn${S.page==='dashboard'?' on':''}" data-a="goto-page" data-page="dashboard">Dashboard</button>
+        <button class="nbtn${S.page==='mywork'?' on':''}" data-a="goto-page" data-page="mywork">My work</button>
+        <button class="nbtn${S.page==='allblocks'?' on':''}" data-a="goto-page" data-page="allblocks">Blocks</button>
+        <button class="nbtn" onclick="signOut()" style="margin-left:auto">Sign out</button>
+      </nav>
+      <main class="main">${page}</main>${renderModal()}`;
+    document.getElementById('app').addEventListener('click',onClick);
+    return;
+  }
+
+  detectBlocks();
+  const uni=S.data.blocks.filter(b=>b.status==='unidentified').length;
+  const act=S.data.blocks.filter(b=>b.status==='active').length;
+  const onP=['projects','project','deliverable'].includes(S.page);
+  const purActive=S.data.purchaseItems.filter(p=>p.status!=='paid').length;
+  const payPendCnt=S.data.purchaseItems.filter(p=>p.status==='payment_pending').length;
+  let page='';
+  if(S.page==='dashboard')page=renderDash();
+  else if(S.page==='projects')page=renderProjects();
+  else if(S.page==='project')page=renderProject();
+  else if(S.page==='deliverable')page=renderDeliverable();
+  else if(S.page==='purchase')page=renderPurchasePage();
+  else if(S.page==='payments')page=renderPaymentsPage();
+  else if(S.page==='analytics')page=renderAnalytics();
+  else if(S.page==='team')page=renderTeamPage();
+  else if(S.page==='allblocks')page=renderBlocks();
+  document.getElementById('app').innerHTML=`
+    <nav class="nav"><div class="logo">OPS</div>
+      <button class="nbtn${S.page==='dashboard'?' on':''}" data-a="goto-page" data-page="dashboard">Dashboard${uni>0?`<span class="bdg bdg-d">${uni}</span>`:''}</button>
+      <button class="nbtn${onP?' on':''}" data-a="goto-page" data-page="projects">Projects</button>
+      <button class="nbtn${S.page==='purchase'?' on':''}" data-a="goto-page" data-page="purchase">Purchase${purActive>0?`<span class="bdg bdg-w">${purActive}</span>`:''}</button>
+      <button class="nbtn${S.page==='payments'?' on':''}" data-a="goto-page" data-page="payments">Payments${payPendCnt>0?`<span class="bdg bdg-d">${payPendCnt}</span>`:''}</button>
+      <button class="nbtn${S.page==='analytics'?' on':''}" data-a="goto-page" data-page="analytics">Analytics</button>
+      <button class="nbtn${S.page==='allblocks'?' on':''}" data-a="goto-page" data-page="allblocks">Blocks${act>0?`<span class="bdg bdg-w">${act}</span>`:''}</button>
+      <button class="nbtn${S.page==='team'?' on':''}" data-a="goto-page" data-page="team">Team</button>
+      <button class="nbtn" onclick="signOut()" style="margin-left:auto;color:var(--txt3)">↪ Sign out</button>
+    </nav>
+    <main class="main">${page}</main>${renderModal()}`;
+  document.getElementById('app').addEventListener('click',onClick);
+  const ov=document.getElementById('moverlay');
+  if(ov)ov.addEventListener('click',e=>{if(e.target===ov){S.modal=null;render()}});
+}
+
+// ─── events ────────────────────────────────────────────────────────────────
+function onClick(e){
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a;
+  if(a==='goto-page'){S.page=el.dataset.page;S.ctx={};S.modal=null;render();return}
+  if(a==='goto-proj'){S.page='project';S.ctx={projectId:el.dataset.id};S.modal=null;render();return}
+  if(a==='goto-deliv'){S.page='deliverable';S.ctx={delivId:el.dataset.id,projectId:el.dataset.pid};S.modal=null;render();return}
+  if(a==='close-modal'){S.modal=null;render();return}
+  if(a==='add-proj'){S.modal={type:'proj',title:'New project',v:{}};render();return}
+  if(a==='add-deliv'){S.modal={type:'deliv',title:'New deliverable'};render();return}
+  if(a==='add-ms'){const ord=S.data.milestones.filter(m=>m.projectId===el.dataset.pid).length;S.modal={type:'ms',title:'Add payment milestone',pid:el.dataset.pid,order:ord,isNew:true};render();return}
+  if(a==='edit-ms'){const m=S.data.milestones.find(x=>x.id===el.dataset.id);if(!m)return;S.modal={type:'ms',title:'Edit milestone',pid:el.dataset.pid,mid:m.id,label:m.label,pct:m.percentage,mstatus:m.status,isNew:false};render();return}
+  if(a==='tog-ms'){S.data.milestones=S.data.milestones.map(m=>m.id===el.dataset.id?{...m,status:m.status==='received'?'pending':'received'}:m);save();render();return}
+  if(a==='del-ms'){if(!confirm('Delete?'))return;S.data.milestones=S.data.milestones.filter(m=>m.id!==el.dataset.id);save();render();return}
+  if(a==='edit-cv'){const p=S.data.projects.find(x=>x.id===el.dataset.pid);S.modal={type:'cv',title:'Contract value',pid:el.dataset.pid,current:p?.contractValue||''};render();return}
+  // deliverable setup
+  if(a==='set-type'){const id=el.dataset.id;const val=el.dataset.val;S.data.deliverables=S.data.deliverables.map(dv=>dv.id===id?{...dv,type:val,fulfillment:null,stagesSetup:val==='design'}:dv);save();render();return}
+  if(a==='set-fulfillment'){const id=el.dataset.id;S.data.deliverables=S.data.deliverables.map(dv=>dv.id===id?{...dv,fulfillment:el.dataset.val,stagesSetup:false}:dv);save();render();return}
+  if(a==='reconfigure'){pushUndo();const id=el.dataset.id;const sIds=S.data.stages.filter(s=>s.deliverableId===id).map(s=>s.id);S.data.stages=S.data.stages.filter(s=>s.deliverableId!==id);S.data.blocks=S.data.blocks.filter(b=>!sIds.includes(b.stageId));S.data.rawMaterials=S.data.rawMaterials.filter(r=>r.deliverableId!==id);S.data.purchaseItems=S.data.purchaseItems.filter(p=>p.deliverableId!==id);S.data.deliverables=S.data.deliverables.map(dv=>dv.id===id?{...dv,type:null,fulfillment:null,vendorId:null,stagesSetup:false,configuredStages:[],designStatus:null,designStartDate:null,designEndDate:null,designAssignee:null,siteWorkCreated:false}:dv);save();render();return}
+  if(a==='init-inhouse'){
+    const id=el.dataset.id;const designDone=el.dataset.design==='done';
+    if(!designDone){
+      // Add a Design stage so RM stays locked until it's marked done
+      S.data.stages.push({id:gid(),deliverableId:id,name:'Design',deadline:null,status:'not_started',assignees:[],stageGroup:'design',stageOrder:0});
+    }
+    S.data.deliverables=S.data.deliverables.map(dv=>dv.id===id?{...dv,stagesSetup:true}:dv);
+    save();render();return;
+  }
+
+  if(a==='init-outsourced'){
+    const id=el.dataset.id;const vId=document.getElementById('setup-vendor')?.value;
+    S.data.stages.push({id:gid(),deliverableId:id,name:'Purchase — Outsourced',deadline:null,status:'not_started',assignees:[],stageGroup:'purchase',stageOrder:0,vendorId:vId||null});
+    S.data.deliverables=S.data.deliverables.map(dv=>dv.id===id?{...dv,vendorId:vId||null,stagesSetup:true}:dv);
+    save();render();return;
+  }
+  if(a==='quick-add-vendor'){const n=document.getElementById('setup-new-vendor')?.value?.trim()||document.getElementById('mf-new-vendor')?.value?.trim();if(!n)return;const v={id:gid(),name:n,speciality:'',contact:''};S.data.vendors.push(v);save();render();return}
+  if(a==='quick-add-worker'){const n=document.getElementById('mf-new-worker')?.value?.trim();if(!n)return;S.data.workers.push({id:gid(),name:n,role:''});save();render();return}
+  // RM
+  if(a==='add-rm'){S.modal={type:'rm',title:'Add raw material',did:el.dataset.did,isNew:true,inStock:true};render();return}
+  if(a==='edit-rm'){const r=S.data.rawMaterials.find(x=>x.id===el.dataset.id);if(!r)return;S.modal={type:'rm',title:'Edit material',mid:r.id,isNew:false,name:r.name,cat:r.category,qty:r.qty,unit:r.unit,inStock:r.inStock};render();return}
+  if(a==='tog-rm'){S.data.rawMaterials=S.data.rawMaterials.map(r=>r.id===el.dataset.id?{...r,inStock:!r.inStock}:r);save();render();return}
+  if(a==='del-rm'){if(!confirm('Remove?'))return;S.data.rawMaterials=S.data.rawMaterials.filter(r=>r.id!==el.dataset.id);save();render();return}
+  if(a==='push-purchase'){
+    const did=el.dataset.did;const dv=S.data.deliverables.find(x=>x.id===did);
+    const oos=S.data.rawMaterials.filter(r=>r.deliverableId===did&&!r.inStock);
+    oos.forEach(r=>{
+      if(!S.data.purchaseItems.find(p=>p.rmId===r.id&&p.status!=='received')){
+        S.data.purchaseItems.push({id:gid(),deliverableId:did,rmId:r.id,name:r.name,vendorId:null,qty:r.qty,unit:r.unit,urgency:'medium',status:'pending'});
+      }
+    });
+    save();render();return;
+  }
+  // purchase items
+  if(a==='edit-pur'){const p=S.data.purchaseItems.find(x=>x.id===el.dataset.id);if(!p)return;S.modal={type:'pur',title:'Edit purchase item',pid:p.id,name:p.name,vendorId:p.vendorId,qty:p.qty,unit:p.unit,urgency:p.urgency,piNumber:p.piNumber||'',piDate:p.piDate||'',piValue:p.piValue||'',advanceNeeded:p.advanceNeeded!==false,advanceAmount:p.advanceAmount||'',paymentAmount:p.paymentAmount||''};render();return}
+  if(a==='pur-next'){const nxt=el.dataset.next;const upd={status:nxt};if(nxt==='dispatched')upd.dispatchDate=tod();if(nxt==='received')upd.receivedDate=tod();S.data.purchaseItems=S.data.purchaseItems.map(p=>p.id===el.dataset.id?{...p,...upd}:p);save();render();return}
+  if(a==='del-pur'){if(!confirm('Remove?'))return;S.data.purchaseItems=S.data.purchaseItems.filter(p=>p.id!==el.dataset.id);save();render();return}
+  // stages
+  if(a==='edit-stage'){const s=S.data.stages.find(x=>x.id===el.dataset.id);if(!s)return;S.modal={type:'stage',title:'Edit stage',stageId:s.id,stageName:s.name,status:s.status,deadline:s.deadline||'',assignees:s.assignees||[]};render();return}
+  if(a==='open-add-stage'){S.modal={type:'addStage',title:'Add stage',did:el.dataset.did};render();return}
+  if(a==='del-stage'){pushUndo();const id=el.dataset.id;S.data.stages=S.data.stages.filter(s=>s.id!==id);S.data.blocks=S.data.blocks.filter(b=>b.stageId!==id);save();render();return}
+  // blocks
+  if(a==='identify'){const b=S.data.blocks.find(x=>x.id===el.dataset.id);const{stage,proj}=bCtx(b);S.modal={type:'identify',title:'Identify block',blockId:b.id,stageName:stage?.name,projName:proj?.name};render();return}
+  if(a==='res-task'){const b=S.data.blocks.find(x=>x.id===el.dataset.id);S.modal={type:'resTask',title:'Resolution task',blockId:b.id,blockDesc:b.description,resolutionTask:b.resolutionTask};render();return}
+  if(a==='resolve'){S.data.blocks=S.data.blocks.map(b=>b.id===el.dataset.id?{...b,status:'resolved',resolvedAt:new Date().toISOString()}:b);save();render();return}
+  if(a==='set-design-status'){
+    const id=el.dataset.id;const status=el.dataset.status;
+    S.data.deliverables=S.data.deliverables.map(dv=>dv.id===id?{...dv,designStatus:status}:dv);
+    if(status==='design_finished'){
+      const existing=S.data.stages.filter(s=>s.deliverableId===id&&s.stageGroup==='site');
+      const existingPur=S.data.purchaseItems.filter(p=>p.deliverableId===id&&(p.siteCategory==='vendor_proc'||p.siteCategory==='material_proc'));
+      if(!existing.length&&!existingPur.length){
+        S.data.purchaseItems.push({id:gid(),deliverableId:id,name:'Vendor procurement',vendorId:null,qty:1,unit:'lot',urgency:'high',status:'pending',piNumber:'',piDate:'',piValue:0,advanceNeeded:true,advanceAmount:0,paymentAmount:0,siteCategory:'vendor_proc'});
+        S.data.stages.push({id:gid(),deliverableId:id,name:'Site work deadline',deadline:null,status:'not_started',assignees:[],stageGroup:'site',stageOrder:0});
+        S.data.deliverables=S.data.deliverables.map(dv=>dv.id===id?{...dv,siteWorkCreated:true}:dv);
+      }
+    }
+    save();render();return;
+  }
+  if(a==='create-site-stages'){
+    const id=el.dataset.id;
+    S.data.purchaseItems.push({id:gid(),deliverableId:id,name:'Vendor procurement',vendorId:null,qty:1,unit:'lot',urgency:'high',status:'pending',piNumber:'',piDate:'',piValue:0,advanceNeeded:true,advanceAmount:0,paymentAmount:0,siteCategory:'vendor_proc'});
+        S.data.stages.push({id:gid(),deliverableId:id,name:'Site work deadline',deadline:null,status:'not_started',assignees:[],stageGroup:'site',stageOrder:0});
+    S.data.deliverables=S.data.deliverables.map(dv=>dv.id===id?{...dv,siteWorkCreated:true}:dv);
+    save();render();return;
+  }
+  if(a==='open-add-site-stage'){S.modal={type:'addStage',title:'Add site stage',did:el.dataset.did,grp:'site'};render();return}
+  if(a==='edit-design'){const dv=S.data.deliverables.find(x=>x.id===el.dataset.id);if(!dv)return;S.modal={type:'designEdit',title:'Edit design details',did:dv.id,startDate:dv.designStartDate||'',endDate:dv.designEndDate||'',assignee:dv.designAssignee||''};render();return}
+  if(a==='goto-back'){
+    if(S.page==='deliverable'){S.page='project';S.ctx={projectId:S.ctx.projectId};S.modal=null;render();return}
+    if(S.page==='project'){S.page='projects';S.ctx={};S.modal=null;render();return}
+    S.page='dashboard';S.ctx={};S.modal=null;render();return;
+  }
+  // deletes
+  if(a==='del-proj'){if(!confirm('Delete project and all data?'))return;pushUndo();const id=el.dataset.id;const dIds=S.data.deliverables.filter(dv=>dv.projectId===id).map(dv=>dv.id);const sIds=S.data.stages.filter(s=>dIds.includes(s.deliverableId)).map(s=>s.id);S.data.projects=S.data.projects.filter(p=>p.id!==id);S.data.deliverables=S.data.deliverables.filter(dv=>dv.projectId!==id);S.data.stages=S.data.stages.filter(s=>!sIds.includes(s.id));S.data.blocks=S.data.blocks.filter(b=>!sIds.includes(b.stageId));S.data.milestones=S.data.milestones.filter(m=>m.projectId!==id);S.data.rawMaterials=S.data.rawMaterials.filter(r=>!dIds.includes(r.deliverableId));S.data.purchaseItems=S.data.purchaseItems.filter(p=>!dIds.includes(p.deliverableId));save();S.page='projects';S.ctx={};render();return}
+  if(a==='del-deliv'){pushUndo();const id=el.dataset.id;const sIds=S.data.stages.filter(s=>s.deliverableId===id).map(s=>s.id);S.data.deliverables=S.data.deliverables.filter(dv=>dv.id!==id);S.data.stages=S.data.stages.filter(s=>s.deliverableId!==id);S.data.blocks=S.data.blocks.filter(b=>!sIds.includes(b.stageId));S.data.rawMaterials=S.data.rawMaterials.filter(r=>r.deliverableId!==id);S.data.purchaseItems=S.data.purchaseItems.filter(p=>p.deliverableId!==id);save();S.page='project';S.ctx={projectId:S.ctx.projectId};render();return}
+  // save modal
+  if(a==='save-modal'){
+    const m=S.modal;if(!m)return;
+    if(m.type==='proj'){const name=document.getElementById('mf-name')?.value?.trim();const st=document.getElementById('mf-start')?.value;const en=document.getElementById('mf-end')?.value;const cv=parseFloat(document.getElementById('mf-cv')?.value)||0;if(!name||!st||!en){alert('Fill all fields');return}S.data.projects.push({id:gid(),name,startDate:st,endDate:en,contractValue:cv});save();S.modal=null;render();return}
+    if(m.type==='deliv'){const name=document.getElementById('mf-name')?.value?.trim();const qty=parseFloat(document.getElementById('mf-qty')?.value)||1;const unit=document.getElementById('mf-unit')?.value?.trim()||'nos';const rate=parseFloat(document.getElementById('mf-rate')?.value)||0;const cat=document.getElementById('mf-cat')?.value?.trim()||'General';if(!name){alert('Fill name');return}S.data.deliverables.push(mk(gid(),S.ctx.projectId,name,qty,unit,rate,cat));save();S.modal=null;render();return}
+    if(m.type==='cv'){const cv=parseFloat(document.getElementById('mf-cv')?.value)||0;S.data.projects=S.data.projects.map(p=>p.id===m.pid?{...p,contractValue:cv}:p);save();S.modal=null;render();return}
+    if(m.type==='ms'){const label=document.getElementById('mf-label')?.value?.trim();const pct=parseFloat(document.getElementById('mf-pct')?.value);const mstatus=document.getElementById('mf-mstatus')?.value||'pending';if(!label||!pct){alert('Fill label and %');return}if(m.isNew)S.data.milestones.push({id:gid(),projectId:m.pid,label,percentage:pct,status:mstatus,order:m.order});else S.data.milestones=S.data.milestones.map(x=>x.id===m.mid?{...x,label,percentage:pct,status:mstatus}:x);save();S.modal=null;render();return}
+    if(m.type==='designEdit'){const startDate=document.getElementById('mf-start')?.value||'';const endDate=document.getElementById('mf-end')?.value||'';const designAssignee=document.getElementById('mf-assign')?.value||'';S.data.deliverables=S.data.deliverables.map(dv=>dv.id===m.did?{...dv,designStartDate:startDate,designEndDate:endDate,designAssignee}:dv);save();S.modal=null;render();return}
+    if(m.type==='addStage'){const name=document.getElementById('mf-name')?.value?.trim();if(!name){alert('Enter a stage name');return}const dl=document.getElementById('mf-dl')?.value||null;const grp=m.grp||'custom';const ord=S.data.stages.filter(s=>s.deliverableId===m.did).length;S.data.stages.push({id:gid(),deliverableId:m.did,name,deadline:dl,status:'not_started',assignees:[],stageGroup:grp,stageOrder:ord});save();S.modal=null;render();return}
+    if(m.type==='stage'){const dl=document.getElementById('mf-dl')?.value||null;const status=document.getElementById('mf-status')?.value;const assignees=[...document.querySelectorAll('#assignee-checks input:checked')].map(c=>c.value);S.data.stages=S.data.stages.map(s=>s.id===m.stageId?{...s,deadline:dl||null,status,assignees}:s);if(status==='done')S.data.blocks=S.data.blocks.map(b=>b.stageId===m.stageId?{...b,status:'resolved',resolvedAt:new Date().toISOString()}:b);save();S.modal=null;render();return}
+    if(m.type==='rm'){const name=document.getElementById('mf-name')?.value?.trim();const cat=document.getElementById('mf-cat')?.value;const qty=parseFloat(document.getElementById('mf-qty')?.value)||1;const unit=document.getElementById('mf-unit')?.value?.trim()||'nos';const inStock=document.getElementById('mf-stock')?.value==='1';if(!name){alert('Fill name');return}if(m.isNew)S.data.rawMaterials.push({id:gid(),deliverableId:m.did,name,category:cat,qty,unit,inStock});else S.data.rawMaterials=S.data.rawMaterials.map(r=>r.id===m.mid?{...r,name,category:cat,qty,unit,inStock}:r);save();S.modal=null;render();return}
+    if(m.type==='pur'){const vId=document.getElementById('mf-vendor')?.value||null;const qty=parseFloat(document.getElementById('mf-qty')?.value)||1;const unit=document.getElementById('mf-unit')?.value?.trim()||m.unit;const urg=document.getElementById('mf-urg')?.value||'medium';const piNumber=document.getElementById('mf-pinum')?.value?.trim()||'';const piDate=document.getElementById('mf-pidate')?.value||'';const piValue=parseFloat(document.getElementById('mf-pival')?.value)||0;const advanceNeeded=document.getElementById('mf-advneed')?.value==='1';const advanceAmount=parseFloat(document.getElementById('mf-adv')?.value)||0;const paymentAmount=parseFloat(document.getElementById('mf-pay')?.value)||0;S.data.purchaseItems=S.data.purchaseItems.map(p=>p.id===m.pid?{...p,vendorId:vId,qty,unit,urgency:urg,piNumber,piDate,piValue,advanceNeeded,advanceAmount,paymentAmount}:p);save();S.modal=null;render();return}
+    if(m.type==='addVendor'){const name=document.getElementById('mf-name')?.value?.trim();const spec=document.getElementById('mf-spec')?.value?.trim();const contact=document.getElementById('mf-contact')?.value?.trim();if(!name){alert('Fill name');return}S.data.vendors.push({id:gid(),name,speciality:spec||'',contact:contact||''});save();S.modal=null;render();return}
+    if(m.type==='identify'){const desc=document.getElementById('mf-desc')?.value?.trim();const res=document.getElementById('mf-res')?.value?.trim();if(!desc){alert('Describe the block');return}S.data.blocks=S.data.blocks.map(b=>b.id===m.blockId?{...b,description:desc,resolutionTask:res||'',status:'active',identifiedAt:new Date().toISOString()}:b);save();S.modal=null;render();return}
+    if(m.type==='resTask'){const res=document.getElementById('mf-res')?.value?.trim();S.data.blocks=S.data.blocks.map(b=>b.id===m.blockId?{...b,resolutionTask:res||''}:b);save();S.modal=null;render();return}
+  }
+}
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="z"&&!e.shiftKey){e.preventDefault();undo();}});
+if(!IS_FB){ renderSetupGuide(); }
+else {
+  _auth.onAuthStateChanged(async(user)=>{
+    if(user){
+      S.user = user;
+      try{
+        const profile = await loadUserProfile(user.uid);
+        S.userProfile = profile;
+        if(profile && profile.role !== 'pending'){
+          await loadFromFirestore();
+        }
+      }catch(e){ console.error(e); }
+      render();
+    } else {
+      S.user = null; S.userProfile = null;
+      render();
+    }
+  });
+}
+</script>
+</body>
+</html>
